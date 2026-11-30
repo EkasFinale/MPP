@@ -128,19 +128,17 @@ function renderSimulation(){
  const sim=state.simulation||{};
  const selected=(value,current)=>value===current?" selected":"";
  const remainingHours=Math.max(0,n(sim.timeTotalMinutes)/60);
- const activeHours=Math.max(0,remainingHours-(sim.timeMode==="deadline"?n(sim.nonproductiveMinutes)/60:0));
- const nonproductiveStyle=sim.timeMode==="deadline"?"":"display:none";const timeModeHint=sim.timeMode==="deadline"?"Pilih ini jika waktu dihitung dari sekarang sampai deadline. Masukkan jeda yang masih akan terjadi; sistem akan menguranginya otomatis.":"Pilih ini jika angka waktu yang dimasukkan sudah dikurangi jeda dan merupakan waktu kerja yang benar-benar tersedia."
- let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Lihat berapa orang yang dibutuhkan agar PO selesai tepat waktu, atau berapa lama lembur jika tim tetap.</p></div></div>';
+ const activeHours=remainingHours;
+old mode helper
+ let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Masukkan PO dan sisa waktu kerja bersih untuk menghitung kebutuhan orang atau perkiraan lembur jika jumlah tim tetap.</p></div></div>';
  out+='<div class="simulation-controls">';
  out+='<div class="sim-section-title"><h3>1. PO dan waktu tersisa</h3><span>Isi angka pekerjaan yang masih harus diselesaikan</span><span class="sim-badge input">INPUT</span></div>';
  out+='<div class="field"><label for="simPO">PO yang belum selesai</label><input id="simPO" data-sim="po" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.po)+'"></div>';
  out+='<div class="field"><label for="simHours">Jam tersisa (desimal)</label><input id="simHours" data-sim="hours" type="number" min="0" step="0.01" inputmode="decimal" value="'+Number(remainingHours.toFixed(2))+'"></div>';
  out+='<div class="field"><label for="simMinutes">Total waktu tersisa (menit)</label><input id="simMinutes" data-sim="minutes" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.minutes)+'"></div>';
- out+='<div class="sim-time-example"><b>Waktu tersisa:</b> '+durationLabel(remainingHours)+' ('+n(sim.minutes)+' menit total). Contoh: 2,5 jam = 2 jam 30 menit = 150 menit. Ubah Jam atau Menit; kolom lain otomatis menyesuaikan.</div>';
- out+='<div class="sim-section-title"><h3>2. Asumsi perhitungan</h3><span>Pilih standar kerja dan jumlah orang yang tersedia</span></div>';
+ out+='<div class="sim-time-example"><b>Waktu tersisa:</b> '+durationLabel(remainingHours)+' ('+n(sim.minutes)+' menit total). Waktu ini dianggap sudah bersih dari jeda. Contoh: 2,5 jam = 2 jam 30 menit = 150 menit. Ubah Jam atau Menit; kolom lain otomatis menyesuaikan.</div>';
+ out+='<div class="sim-section-title"><h3>2. Asumsi perhitungan</h3><span>Pilih shift dan sumber jumlah orang</span></div>';
  out+='<div class="field"><label for="simShift">Standar produktivitas</label><select id="simShift" data-sim="shift"><option value="Regular"'+selected("Regular",sim.shift)+'>Regular</option><option value="Long"'+selected("Long",sim.shift)+'>Long Shift</option></select></div>';
- out+='<div class="field"><label for="simTimeMode">Dasar penghitungan waktu</label><select id="simTimeMode" data-sim="timeMode"><option value="effective"'+selected("effective",sim.timeMode)+'>Waktu kerja bersih — jeda sudah dikurangi</option><option value="deadline"'+selected("deadline",sim.timeMode)+'>Sampai deadline — jeda belum dikurangi</option></select><span class="simulation-note">'+timeModeHint+'</span></div>';
- out+='<div class="field" id="simNonproductiveField" style="'+nonproductiveStyle+'"><label for="simNonproductive">Total jeda yang masih tersisa sampai deadline (menit)</label><input id="simNonproductive" data-sim="nonproductiveMinutes" type="number" min="0" step="5" inputmode="numeric" value="'+n(sim.nonproductiveMinutes)+'"></div>';
  out+='<div class="field"><label for="simStaffing">Jumlah orang yang tersedia</label><select id="simStaffing" data-sim="staffing"><option value="existing"'+selected("existing",sim.staffing)+'>MPP Existing</option><option value="event"'+selected("event",sim.staffing)+'>Kebutuhan MPP Event</option><option value="manual"'+selected("manual",sim.staffing)+'>Isi jumlah sendiri</option></select></div>';
  if(sim.staffing==="manual"){
   out+='<div class="field"><label for="simManualPicker">Picker tersedia sekarang</label><input id="simManualPicker" data-sim="manualPicker" type="number" min="0" step="1" value="'+n(sim.manual?.Picker)+'"></div>';
