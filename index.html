@@ -67,17 +67,18 @@ function durationLabel(hours){if(hours===null||!Number.isFinite(hours))return "T
 function renderSimulation(){
  const sim=state.simulation||{};
  const selected=(value,current)=>value===current?" selected":"";
- const timeLabel=sim.timeMode==="deadline"?"Waktu sampai deadline (jam)":"Jam kerja efektif tersisa";
- const activeHours=Math.max(0,n(sim.hours)-(sim.timeMode==="deadline"?n(sim.nonproductiveMinutes)/60:0));
+ const remainingHours=Math.max(0,n(sim.hours)+n(sim.minutes)/60);
+ const activeHours=Math.max(0,remainingHours-(sim.timeMode==="deadline"?n(sim.nonproductiveMinutes)/60:0));
  const nonproductiveStyle=sim.timeMode==="deadline"?"":"display:none";
  let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Hitung kebutuhan Picker/Packer agar selesai tepat waktu, atau estimasi lembur jika jumlah orang tetap.</p></div></div>';
  out+='<div class="simulation-controls">';
  out+='<div class="field"><label for="simPO">PO tersisa</label><input id="simPO" data-sim="po" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.po)+'"></div>';
- out+='<div class="field"><label for="simHours">'+timeLabel+'</label><input id="simHours" data-sim="hours" type="number" min="0" step="0.25" inputmode="decimal" value="'+n(sim.hours)+'"></div>';
+ out+='<div class="field"><label for="simHours">Jam tersisa</label><input id="simHours" data-sim="hours" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.hours)+'"></div>';
+ out+='<div class="field"><label for="simMinutes">Menit tersisa</label><input id="simMinutes" data-sim="minutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="'+n(sim.minutes)+'"></div>';
  out+='<div class="field"><label for="simShift">Shift produktivitas</label><select id="simShift" data-sim="shift"><option value="Regular"'+selected("Regular",sim.shift)+'>Regular</option><option value="Long"'+selected("Long",sim.shift)+'>Long Shift</option></select></div>';
  out+='<div class="field"><label for="simTimeMode">Cara baca sisa waktu</label><select id="simTimeMode" data-sim="timeMode"><option value="effective"'+selected("effective",sim.timeMode)+'>Jam produktif efektif</option><option value="deadline"'+selected("deadline",sim.timeMode)+'>Waktu sampai deadline</option></select></div>';
  out+='<div class="field" id="simNonproductiveField" style="'+nonproductiveStyle+'"><label for="simNonproductive">Istirahat/aktivitas lain tersisa (menit)</label><input id="simNonproductive" data-sim="nonproductiveMinutes" type="number" min="0" step="5" inputmode="numeric" value="'+n(sim.nonproductiveMinutes)+'"></div>';
- out+='<div class="field"><label for="simStaffing">Jumlah orang tetap dihitung dari</label><select id="simStaffing" data-sim="staffing"><option value="existing"'+selected("existing",sim.staffing)+'>MPP Existing (Pengaturan)</option><option value="event"'+selected("event",sim.staffing)+'>Kebutuhan MPP Event</option><option value="manual"'+selected("manual",sim.staffing)+'>Jumlah manual</option></select></div>';
+ out+='<div class="field"><label for="simStaffing">Jumlah orang tetap dihitung dari</label><select id="simStaffing" data-sim="staffing"><option value="existing"'+selected("existing",sim.staffing)+'>MPP Existing</option><option value="event"'+selected("event",sim.staffing)+'>Kebutuhan MPP Event</option><option value="manual"'+selected("manual",sim.staffing)+'>Jumlah manual</option></select></div>';
  if(sim.staffing==="manual"){
   out+='<div class="field"><label for="simManualPicker">Picker saat ini</label><input id="simManualPicker" data-sim="manualPicker" type="number" min="0" step="1" value="'+n(sim.manual?.Picker)+'"></div>';
   out+='<div class="field"><label for="simManualPacker">Packer saat ini</label><input id="simManualPacker" data-sim="manualPacker" type="number" min="0" step="1" value="'+n(sim.manual?.Packer)+'"></div>';
@@ -96,12 +97,13 @@ function renderSimulation(){
   out+='<tr><td>'+role+'</td><td>'+(needed===null?"Tidak cukup waktu":needed+" orang")+'</td><td>'+people+' orang</td><td class="'+(extra>0?"sim-warn":"sim-good")+'">'+(extra===null?"—":extra>0?"+"+extra+" orang":"Cukup")+'</td><td class="'+(overtime>0?"sim-warn":"sim-good")+'">'+(overtime===null?"Tidak ada kapasitas":overtime>0?durationLabel(overtime):"0 menit (tepat waktu)")+'</td></tr>';
  });
  out+='</tbody></table></div>';
- out+='<p class="simulation-note">Waktu produktif yang dihitung: '+activeHours.toLocaleString("id-ID",{maximumFractionDigits:2})+' jam. Produktivitas per jam diturunkan dari target per shift dan jam efektif di Pengaturan; estimasi lembur menganggap laju kerja tetap sama.</p></div>';
+ out+='<p class="simulation-note">Waktu produktif yang dihitung: '+durationLabel(activeHours)+'. Produktivitas per jam diturunkan dari target per shift dan jam efektif di Pengaturan; estimasi lembur menganggap laju kerja tetap sama.</p></div>';
  $("#simulation").innerHTML=out;
  $("#simulation").querySelectorAll("[data-sim]").forEach(el=>el.addEventListener("change",()=>{
   const key=el.dataset.sim;
   if(key==="po")sim.po=clamp(el.value);
-  else if(key==="hours")sim.hours=Math.max(0,n(el.value));
+  else if(key==="hours")sim.hours=clamp(el.value);
+  else if(key==="minutes")sim.minutes=Math.min(59,clamp(el.value));
   else if(key==="nonproductiveMinutes")sim.nonproductiveMinutes=Math.max(0,n(el.value));
   else if(key==="timeMode")sim.timeMode=el.value;
   else if(key==="shift")sim.shift=el.value;
