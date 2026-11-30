@@ -216,7 +216,7 @@ function setMenu(view){
  $("#menuOvertime").classList.toggle("active",!eventActive);
  $("#menuOvertime").setAttribute("aria-current",eventActive?"false":"page");
  $("#heroTitle").textContent=eventActive?"Siap gas event? Cek kebutuhan MPP di sini.":"PO masih tersisa? Hitung kebutuhan lemburnya.";
- $("#heroDesc").textContent=eventActive?"Masukkan target PO event untuk menghitung kebutuhan MPP Regular dan Long Shift secara otomatis.":"Masukkan PO tersisa dan sisa waktu kerja bersih untuk menghitung kebutuhan Picker/Checker serta estimasi lembur.";
+ $("#heroDesc").textContent=eventActive?"Masukkan target PO event untuk menghitung kebutuhan MPP Regular dan Long Shift secara otomatis.":"Masukkan PO tersisa dan sisa waktu kerja bersih untuk menghitung kebutuhan Picker/Packer serta estimasi lembur.";
 }
 function render(){
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=Math.ceil(n(state.target)/2);
