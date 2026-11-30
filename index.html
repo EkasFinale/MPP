@@ -49,7 +49,7 @@
 (()=>{
 const roles=["Picker","Packer","Stocker","Inbound&Return","Carbox","Transporter","Dispatcher"];
 const prodRoles=["Picker","Packer","Carbox","Dispatcher"];
-const defaults={target:24163,threshold:.4,hoursRegular:9,hoursLong:12,breakMin:60,briefingMin:15,prayerMin:15,helloMin:30,existing:{Picker:6,Packer:9,Stocker:3,"Inbound&Return":3,Carbox:3,Transporter:0,Dispatcher:6},productivity:{Picker:1200,Packer:900,Carbox:2400,Dispatcher:1500},fixed:{Regular:{Stocker:3,"Inbound&Return":3,Transporter:0},Long:{Stocker:3,"Inbound&Return":3,Transporter:0}},manual:{Regular:{},Long:{}},longProductivityManual:{},simulation:{po:1000,hours:2,timeMode:"effective",nonproductiveMinutes:0,shift:"Regular",staffing:"existing",manual:{Picker:6,Packer:9}},export:{superior:"Mas Edis",event:"Double Date 12.12",month:"Desember 2026",location:"Bali",shift:"Long"}};
+const defaults={target:24163,threshold:.4,hoursRegular:9,hoursLong:12,breakMin:60,briefingMin:15,prayerMin:15,helloMin:30,existing:{Picker:6,Packer:9,Stocker:3,"Inbound&Return":3,Carbox:3,Transporter:0,Dispatcher:6},productivity:{Picker:1200,Packer:900,Carbox:2400,Dispatcher:1500},fixed:{Regular:{Stocker:3,"Inbound&Return":3,Transporter:0},Long:{Stocker:3,"Inbound&Return":3,Transporter:0}},manual:{Regular:{},Long:{}},longProductivityManual:{},simulation:{po:1000,hours:2,timeMode:"effective",nonproductiveMinutes:0,shift:"Regular",staffing:"existing",manual:{Picker:6,Packer:9,Checker:0}},export:{superior:"Mas Edis",event:"Double Date 12.12",month:"Desember 2026",location:"Bali",shift:"Long"}};
 let state=load();
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function load(){try{const v=JSON.parse(localStorage.getItem("freelance-dc-bali-v1"));return v?merge(structuredClone(defaults),v):structuredClone(defaults)}catch{return structuredClone(defaults)}}
@@ -70,7 +70,7 @@ function renderSimulation(){
  const remainingHours=Math.max(0,n(sim.hours)+n(sim.minutes)/60);
  const activeHours=Math.max(0,remainingHours-(sim.timeMode==="deadline"?n(sim.nonproductiveMinutes)/60:0));
  const nonproductiveStyle=sim.timeMode==="deadline"?"":"display:none";
- let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Hitung kebutuhan Picker/Packer agar selesai tepat waktu, atau estimasi lembur jika jumlah orang tetap.</p></div></div>';
+ let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Hitung kebutuhan Picker/Checker agar selesai tepat waktu, atau estimasi lembur jika jumlah orang tetap.</p></div></div>';
  out+='<div class="simulation-controls">';
  out+='<div class="field"><label for="simPO">PO tersisa</label><input id="simPO" data-sim="po" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.po)+'"></div>';
  out+='<div class="field"><label for="simHours">Jam tersisa</label><input id="simHours" data-sim="hours" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.hours)+'"></div>';
@@ -80,15 +80,17 @@ function renderSimulation(){
  out+='<div class="field" id="simNonproductiveField" style="'+nonproductiveStyle+'"><label for="simNonproductive">Istirahat/aktivitas lain tersisa (menit)</label><input id="simNonproductive" data-sim="nonproductiveMinutes" type="number" min="0" step="5" inputmode="numeric" value="'+n(sim.nonproductiveMinutes)+'"></div>';
  out+='<div class="field"><label for="simStaffing">Jumlah orang tetap dihitung dari</label><select id="simStaffing" data-sim="staffing"><option value="existing"'+selected("existing",sim.staffing)+'>MPP Existing</option><option value="event"'+selected("event",sim.staffing)+'>Kebutuhan MPP Event</option><option value="manual"'+selected("manual",sim.staffing)+'>Jumlah manual</option></select></div>';
  if(sim.staffing==="manual"){
-  out+='<div class="field"><label for="simManualPicker">Picker saat ini</label><input id="simManualPicker" data-sim="manualPicker" type="number" min="0" step="1" value="'+n(sim.manual?.Picker)+'"></div>';
-  out+='<div class="field"><label for="simManualPacker">Packer saat ini</label><input id="simManualPacker" data-sim="manualPacker" type="number" min="0" step="1" value="'+n(sim.manual?.Packer)+'"></div>';
+  out+='<div class="field"><label for="simManualPicker">Picker Regular saat ini</label><input id="simManualPicker" data-sim="manualPicker" type="number" min="0" step="1" value="'+n(sim.manual?.Picker)+'"></div>';
+  out+='<div class="field"><label for="simManualChecker">Checker Regular saat ini</label><input id="simManualChecker" data-sim="manualChecker" type="number" min="0" step="1" value="'+n(sim.manual?.Checker??sim.manual?.Packer??0)+'"></div>';
+  out+='<p class="simulation-note" style="grid-column:1/-1;margin:0">Untuk hitungan sederhana, produktivitas Checker memakai acuan produktivitas Packer di Pengaturan.</p>';
  }
  out+='</div>';
  out+='<div class="simulation-results-wrap"><table class="simulation-table"><thead><tr><th>Role</th><th>Orang agar tepat waktu</th><th>Orang tetap</th><th>Tambahan orang</th><th>Estimasi lembur jika jumlah tetap</th></tr></thead><tbody>';
- ["Picker","Packer"].forEach(role=>{
-  const productivity=sim.shift==="Long"?longProd(role):n(state.productivity[role]);
+ ["Picker","Checker"].forEach(role=>{
+  const sourceRole=role==="Checker"?"Packer":role;
+  const productivity=sim.shift==="Long"?longProd(sourceRole):n(state.productivity[sourceRole]);
   const perHour=productivity/effectiveHours(sim.shift||"Regular");
-  const people=sim.staffing==="event"?requirement(role,sim.shift||"Regular"):sim.staffing==="manual"?n(sim.manual?.[role]):n(state.existing[role]);
+  const people=sim.staffing==="event"?requirement(sourceRole,sim.shift||"Regular"):sim.staffing==="manual"?n(role==="Checker"?(sim.manual?.Checker??sim.manual?.Packer??0):sim.manual?.Picker):n(state.existing[sourceRole]);
   const po=n(sim.po);
   const needed=po===0?0:activeHours>0&&perHour>0?Math.ceil(po/(perHour*activeHours)):null;
   const workHours=po===0?0:people>0&&perHour>0?po/(people*perHour):null;
@@ -109,6 +111,7 @@ function renderSimulation(){
   else if(key==="shift")sim.shift=el.value;
   else if(key==="staffing")sim.staffing=el.value;
   else if(key==="manualPicker")sim.manual.Picker=clamp(el.value);
+  else if(key==="manualChecker")sim.manual.Checker=clamp(el.value);
   else if(key==="manualPacker")sim.manual.Packer=clamp(el.value);
   state.simulation=sim;save();renderSimulation();
  }));
@@ -122,7 +125,7 @@ function setMenu(view){
  $("#menuOvertime").classList.toggle("active",!eventActive);
  $("#menuOvertime").setAttribute("aria-current",eventActive?"false":"page");
  $("#heroTitle").textContent=eventActive?"Siap gas event? Cek kebutuhan MPP di sini.":"PO masih tersisa? Hitung kebutuhan lemburnya.";
- $("#heroDesc").textContent=eventActive?"Masukkan target PO event untuk menghitung kebutuhan MPP Regular dan Long Shift secara otomatis.":"Masukkan PO tersisa dan waktu sampai deadline untuk menghitung kebutuhan Picker/Packer serta estimasi lembur.";
+ $("#heroDesc").textContent=eventActive?"Masukkan target PO event untuk menghitung kebutuhan MPP Regular dan Long Shift secara otomatis.":"Masukkan PO tersisa dan waktu sampai deadline untuk menghitung kebutuhan Picker/Checker serta estimasi lembur.";
 }
 function render(){
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=Math.floor(n(state.target)/2);
