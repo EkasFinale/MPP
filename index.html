@@ -85,11 +85,26 @@ button,input,select,.panel,.card,.metric{transition:background-color .18s ease,b
 .sim-section-title,.simulation-results-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}.sim-section-title{margin-top:4px;padding:10px 12px;border-radius:11px;background:rgba(226,234,246,.66);border:1px solid rgba(255,255,255,.9)}.sim-section-title h3,.simulation-results-head h3{margin:0;font-size:14px}.sim-section-title span,.simulation-results-head p{margin:0;color:var(--muted);font-size:12px}.sim-time-example{grid-column:1/-1;padding:10px 12px;border-radius:10px;background:rgba(255,244,213,.68);border:1px solid rgba(234,183,73,.38);color:#634700;font-size:12px}.sim-time-example b{color:#513800}.sim-badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:850;letter-spacing:.06em;white-space:nowrap}.sim-badge.input{background:rgba(255,224,153,.62);color:#744600}.sim-badge.auto{background:rgba(205,239,219,.8);color:#176b42}.simulation-results-head{margin:16px 0 8px}.simulation-results-head>div{display:grid;gap:3px}.simulation-results-head p{font-size:12px}.simulation-controls .field label{display:flex;align-items:center;gap:6px}.simulation-controls #simPO{background:linear-gradient(135deg,#fff4cf,#ffe8ad);border-color:rgba(228,168,48,.62);font-weight:750}.simulation-controls input,.simulation-controls select{background:rgba(255,255,255,.78)}.simulation-table th{line-height:1.35}.simulation-table td:nth-child(2){font-weight:800;color:#23466d}.simulation-table .sim-warn{color:#874700}.simulation-table input{font-variant-numeric:tabular-nums}.simulation-note{line-height:1.55}.sim-explanation{margin:8px 0 0;padding:10px 12px;background:rgba(255,255,255,.45);border-radius:10px;border:1px solid rgba(255,255,255,.8);font-size:12px;color:var(--muted);line-height:1.55}
 @media(max-width:700px){.simulation-results-wrap{overflow:visible}.simulation-table{display:block;min-width:0;width:100%}.simulation-table thead{display:none}.simulation-table tbody{display:grid;gap:10px}.simulation-table tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(255,255,255,.9);border-radius:13px;overflow:hidden;background:rgba(255,255,255,.42)}.simulation-table td{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:10px;border-top:1px solid rgba(142,158,183,.22)!important;text-align:left!important}.simulation-table td:first-child{grid-column:1/-1;background:rgba(225,232,242,.75);font-weight:800}.simulation-table td:nth-child(2):before{content:"Orang agar selesai tepat waktu"}.simulation-table td:nth-child(3):before{content:"Produktivitas per orang / shift"}.simulation-table td:nth-child(4):before{content:"Orang tersedia"}.simulation-table td:nth-child(5):before{content:"Tambahan orang"}.simulation-table td:nth-child(6):before{content:"Perkiraan lembur jika tim tetap"}.simulation-table td:not(:first-child):before{font-size:10px;color:var(--muted);font-weight:600}.simulation-table td:nth-child(6){grid-column:1/-1}.simulation-table input{width:100%;max-width:180px}.simulation-controls{grid-template-columns:1fr 1fr}.sim-section-title{align-items:flex-start;flex-direction:column;gap:3px}.simulation-results-head{align-items:flex-start}}
 @media(max-width:400px){.simulation-controls{grid-template-columns:1fr}.sim-time-example{font-size:11px}}
-.sim-step-heading{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;margin:0 0 2px;padding:2px 0 0}
+.simulation-panel{width:100%;min-width:0;overflow:hidden}
+#overtimeView,#simulation{width:100%;min-width:0}
+.simulation-controls{width:100%;min-width:0}
+.simulation-results-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.sim-step-heading{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;margin:2px 0 0;padding:12px 0 2px;border-top:1px solid rgba(142,158,183,.2)}
 .sim-step-heading h3{margin:0;font-size:14px;color:#263853;line-height:1.3}
 .sim-step-heading p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
 .sim-step-dot{flex:0 0 25px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:rgba(62,129,221,.13);color:#2863aa;font-size:12px;font-weight:800}
-@media(max-width:520px){.sim-step-heading{margin-bottom:2px}.sim-step-heading h3{font-size:13px}.sim-step-heading p{font-size:11px}}
+.sim-assumption-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.sim-available-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px;border:1px solid rgba(142,158,183,.2);border-radius:14px;background:rgba(255,255,255,.38)}
+.sim-available-heading{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:0 0 1px;color:#354761;font-size:12px}
+.sim-available-heading span{color:var(--muted);font-weight:400}
+.sim-manual-hint{grid-column:1/-1;margin:0;color:var(--muted);font-size:12px}
+.simulation-results-head{display:flex;align-items:flex-start;gap:10px;margin:16px 0 9px;padding:12px 0 0;border-top:1px solid rgba(142,158,183,.2)}
+.simulation-results-head>div{flex:1;display:grid;gap:3px}
+.simulation-results-head h3{margin:0;font-size:14px;color:#263853}
+.simulation-results-head p{margin:0;color:var(--muted);font-size:12px}
+.sim-time-example{background:rgba(226,236,250,.55);border-color:rgba(120,157,205,.25);color:#415675}
+.sim-time-example b{color:#223e68}
+@media(max-width:520px){.simulation-panel{padding:14px 12px}.simulation-controls{grid-template-columns:1fr 1fr;gap:9px}.simulation-controls .field{font-size:12px}.simulation-controls input,.simulation-controls select{font-size:13px}.sim-step-heading{margin-bottom:2px;padding-top:10px}.sim-step-heading h3{font-size:13px}.sim-step-heading p{font-size:11px}.sim-available-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}.sim-assumption-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sim-manual-hint{font-size:11px}.simulation-results-head{margin-top:14px}.simulation-results-head p{font-size:11px}.simulation-table{min-width:590px}}
 </style>
 </head>
 <body>
@@ -144,31 +159,29 @@ function renderSimulation(){
  const selected=(value,current)=>value===current?" selected":"";
  const remainingHours=Math.max(0,n(sim.timeTotalMinutes)/60);
  const activeHours=remainingHours;
- let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Masukkan PO dan sisa waktu kerja bersih untuk menghitung kebutuhan orang atau perkiraan lembur jika jumlah tim tetap.</p></div></div>';
+ let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Masukkan jumlah PO dan waktu kerja bersih. Hasil kebutuhan orang dan perkiraan lembur akan dihitung otomatis.</p></div></div>';
  out+='<div class="simulation-controls">';
- out+='<div class="sim-step-heading"><span class="sim-step-dot" aria-hidden="true">1</span><div><h3>PO & waktu tersisa</h3><p>Isi PO yang belum selesai dan waktu kerja bersih tersisa.</p></div></div>';
+ out+='<div class="sim-step-heading"><span class="sim-step-dot" aria-hidden="true">1</span><div><h3>PO & waktu tersisa</h3><p>Masukkan PO yang belum selesai dan waktu kerja bersih yang tersedia.</p></div></div>';
  out+='<div class="field"><label for="simPO">PO yang belum selesai</label><input id="simPO" data-sim="po" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.po)+'"></div>';
- out+='<div class="field"><label for="simHours">Jam tersisa (desimal)</label><input id="simHours" data-sim="hours" type="number" min="0" step="0.01" inputmode="decimal" value="'+Number(remainingHours.toFixed(2))+'"></div>';
- out+='<div class="field"><label for="simMinutes">Total waktu tersisa (menit)</label><input id="simMinutes" data-sim="minutes" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.minutes)+'"></div>';
- out+='<div class="sim-time-example"><b>Waktu tersisa:</b> '+durationLabel(remainingHours)+' ('+n(sim.minutes)+' menit total). Waktu ini dianggap sudah bersih dari jeda. Contoh: 2,5 jam = 2 jam 30 menit = 150 menit. Ubah Jam atau Menit; kolom lain otomatis menyesuaikan.</div>';
- out+='<div class="sim-section-title"><h3>2. Asumsi perhitungan</h3><span>Pilih shift dan sumber jumlah orang</span></div>';
- out+='<div class="field"><label for="simShift">Standar produktivitas</label><select id="simShift" data-sim="shift"><option value="Regular"'+selected("Regular",sim.shift)+'>Regular</option><option value="Long"'+selected("Long",sim.shift)+'>Long Shift</option></select></div>';
- out+='<div class="field"><label for="simStaffing">Jumlah orang yang tersedia</label><select id="simStaffing" data-sim="staffing"><option value="existing"'+selected("existing",sim.staffing)+'>MPP Existing</option><option value="event"'+selected("event",sim.staffing)+'>Kebutuhan MPP Event</option><option value="manual"'+selected("manual",sim.staffing)+'>Isi jumlah sendiri</option></select></div>';
+ out+='<div class="field"><label for="simHours">Jam tersisa</label><input id="simHours" data-sim="hours" type="number" min="0" step="0.01" inputmode="decimal" value="'+Number(remainingHours.toFixed(2))+'"></div>';
+ out+='<div class="field"><label for="simMinutes">Menit tersisa (total)</label><input id="simMinutes" data-sim="minutes" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.minutes)+'"></div>';
+ out+='<div class="sim-time-example"><b>'+durationLabel(remainingHours)+'</b> waktu bersih tersisa ('+n(sim.minutes)+' menit). Ubah jam atau menit; durasinya otomatis menyesuaikan. Contoh: 2,5 jam = 150 menit.</div>';
+ out+='<div class="sim-step-heading"><span class="sim-step-dot" aria-hidden="true">2</span><div><h3>Asumsi tim</h3><p>Pilih shift produktivitas dan sumber jumlah orang.</p></div></div>';
+ out+='<div class="sim-assumption-grid"><div class="field"><label for="simShift">Shift produktivitas</label><select id="simShift" data-sim="shift"><option value="Regular"'+selected("Regular",sim.shift)+'>Regular</option><option value="Long"'+selected("Long",sim.shift)+'>Long Shift</option></select></div>';
+ out+='<div class="field"><label for="simStaffing">Jumlah orang yang dihitung</label><select id="simStaffing" data-sim="staffing"><option value="existing"'+selected("existing",sim.staffing)+'>MPP Existing</option><option value="event"'+selected("event",sim.staffing)+'>Kebutuhan MPP Event</option><option value="manual"'+selected("manual",sim.staffing)+'>Isi jumlah sendiri</option></select></div></div>';
  if(sim.staffing==="manual"){
-  out+='<div class="field"><label for="simManualPicker">Picker tersedia sekarang</label><input id="simManualPicker" data-sim="manualPicker" type="number" min="0" step="1" value="'+n(sim.manual?.Picker)+'"></div>';
-  out+='<div class="field"><label for="simManualChecker">Checker tersedia sekarang</label><input id="simManualChecker" data-sim="manualChecker" type="number" min="0" step="1" value="'+n(sim.manual?.Checker??sim.manual?.Packer??0)+'"></div>';
-  out+='<p class="simulation-note" style="grid-column:1/-1;margin:0">Untuk simulasi sederhana, produktivitas Checker mengikuti acuan Packer.</p>';
+  out+='<div class="sim-available-grid"><div class="sim-available-heading"><b>Jumlah tenaga tersedia</b><span>Isi jumlah yang ada sekarang.</span></div><div class="field"><label for="simManualPicker">Picker tersedia sekarang</label><input id="simManualPicker" data-sim="manualPicker" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.manual?.Picker)+'"></div><div class="field"><label for="simManualPacker">Packer tersedia sekarang</label><input id="simManualPacker" data-sim="manualPacker" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.manual?.Packer??sim.manual?.Checker??0)+'"></div><p class="sim-manual-hint">Masukkan jumlah Picker dan Packer yang sedang tersedia. Produktivitas tiap posisi mengikuti Pengaturan dan dapat diedit pada hasil.</p></div>';
  }
  out+='</div>';
- out+='<div class="simulation-results-head"><div><h3>3. Hasil perhitungan</h3><p>Bandingkan kebutuhan orang, tim yang tersedia, dan perkiraan waktu penyelesaian.</p></div><span class="sim-badge auto">OTOMATIS</span></div>';
- out+='<div class="simulation-results-wrap"><table class="simulation-table"><thead><tr><th>Posisi</th><th>Kebutuhan agar selesai tepat waktu</th><th>Target PO per orang / shift</th><th>Orang tersedia</th><th>Tambahan orang dibutuhkan</th><th>Perkiraan lembur jika tim tetap</th></tr></thead><tbody>';
- ["Picker","Checker"].forEach(role=>{
-  const sourceRole=role==="Checker"?"Packer":role;
+ out+='<div class="simulation-results-head"><span class="sim-step-dot" aria-hidden="true">3</span><div><h3>Hasil perhitungan</h3><p>Kebutuhan orang dan estimasi lembur untuk tiap posisi.</p></div><span class="sim-badge auto">OTOMATIS</span></div>';
+ out+='<div class="simulation-results-wrap"><table class="simulation-table"><thead><tr><th>Role</th><th>Orang agar selesai tepat waktu</th><th>Produktivitas (PO/orang/shift)</th><th>Orang tersedia</th><th>Tambahan orang dibutuhkan</th><th>Perkiraan lembur jika tim tetap</th></tr></thead><tbody>';
+ ["Picker","Packer"].forEach(role=>{
+  const sourceRole=role;
   const productivityOverrides=sim.productivityManual?.[sim.shift||"Regular"]||{};
   const isProductivityManual=Object.hasOwn(productivityOverrides,role);
   const productivity=isProductivityManual?n(productivityOverrides[role]):sim.shift==="Long"?longProd(sourceRole):n(state.productivity[sourceRole]);
   const perHour=productivity/effectiveHours(sim.shift||"Regular");
-  const people=sim.staffing==="event"?requirement(sourceRole,sim.shift||"Regular"):sim.staffing==="manual"?n(role==="Checker"?(sim.manual?.Checker??sim.manual?.Packer??0):sim.manual?.Picker):n(state.existing[sourceRole]);
+  const people=sim.staffing==="event"?requirement(sourceRole,sim.shift||"Regular"):sim.staffing==="manual"?n(sim.manual?.[role]):n(state.existing[sourceRole]);
   const po=n(sim.po);
   const needed=po===0?0:activeHours>0&&perHour>0?Math.ceil(po/(perHour*activeHours)):null;
   const workHours=po===0?0:people>0&&perHour>0?po/(people*perHour):null;
@@ -177,20 +190,19 @@ function renderSimulation(){
   out+='<tr><td>'+role+'</td><td>'+(needed===null?"Tidak cukup waktu":needed+" orang")+'</td><td><input type="number" min="0" step="1" inputmode="numeric" aria-label="Produktivitas '+role+' per shift (PO per orang)" data-sim="productivity'+role+'" class="'+(isProductivityManual?"manual":"") +'" value="'+n(productivity)+'"></td><td>'+people+' orang</td><td class="'+(extra>0?"sim-warn":"sim-good")+'">'+(extra===null?"—":extra>0?"+"+extra+" orang":"Cukup")+'</td><td class="'+(overtime>0?"sim-warn":"sim-good")+'">'+(overtime===null?"Tidak ada kapasitas":overtime>0?durationLabel(overtime):"0 menit (tepat waktu)")+'</td></tr>';
  });
  out+='</tbody></table></div>';
- out+='<div class="sim-explanation"><b>Waktu produktif yang dihitung:</b> '+durationLabel(activeHours)+'. Produktivitas per orang bisa diedit; kotak kuning menandakan perubahan manual. Checker memakai acuan produktivitas Packer. Perkiraan lembur menganggap kecepatan kerja tetap.</div></div>';
+ out+='<div class="sim-explanation"><b>Waktu kerja bersih yang dihitung:</b> '+durationLabel(activeHours)+'. Produktivitas per orang bisa diedit; kotak kuning menandakan angka yang diubah manual. Estimasi lembur menganggap kecepatan kerja tetap.</div></div>';
  $("#simulation").innerHTML=out;
  $("#simulation").querySelectorAll("[data-sim]").forEach(el=>el.addEventListener("change",()=>{
   const key=el.dataset.sim;
   if(key==="po")sim.po=clamp(el.value);
   else if(key==="hours"){sim.timeTotalMinutes=Math.round(clamp(el.value)*60);sim.hours=Number((sim.timeTotalMinutes/60).toFixed(4));sim.minutes=sim.timeTotalMinutes;}
   else if(key==="minutes"){sim.timeTotalMinutes=clamp(el.value);sim.hours=Number((sim.timeTotalMinutes/60).toFixed(4));sim.minutes=sim.timeTotalMinutes;}
-  else if(key==="productivityPicker"||key==="productivityChecker"){const role=key==="productivityPicker"?"Picker":"Checker";sim.productivityManual??={Regular:{},Long:{}};sim.productivityManual[sim.shift||"Regular"]??={};sim.productivityManual[sim.shift||"Regular"][role]=clamp(el.value);}
+  else if(key==="productivityPicker"||key==="productivityPacker"){const role=key==="productivityPicker"?"Picker":"Packer";sim.productivityManual??={Regular:{},Long:{}};sim.productivityManual[sim.shift||"Regular"]??={};sim.productivityManual[sim.shift||"Regular"][role]=clamp(el.value);}
   else if(key==="nonproductiveMinutes")sim.nonproductiveMinutes=Math.max(0,n(el.value));
   else if(key==="timeMode")sim.timeMode=el.value;
   else if(key==="shift")sim.shift=el.value;
   else if(key==="staffing")sim.staffing=el.value;
   else if(key==="manualPicker")sim.manual.Picker=clamp(el.value);
-  else if(key==="manualChecker")sim.manual.Checker=clamp(el.value);
   else if(key==="manualPacker")sim.manual.Packer=clamp(el.value);
   state.simulation=sim;save();renderSimulation();
  }));
