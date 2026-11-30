@@ -69,14 +69,55 @@ $("#settingsContent").querySelectorAll("[data-setting]").forEach(el=>el.addEvent
 $("#restoreLongAuto").onclick=()=>{state.longProductivityManual={};save();render()};
 }
 function setPath(obj,path,value){const p=path.split(".");let cur=obj;for(let i=0;i<p.length-1;i++)cur=cur[p[i]];cur[p.at(-1)]=value}
-function renderExport(){const e=state.export;const shift=e.shift;const title=`<Mohon Konfirmasi> Pengajuan Pemenuhan MPP Freelance ${e.event} ${e.month} MWH ${e.location}`;const tableRows=roles.map(r=>`<tr><td>${esc(r)}</td><td>${fmt(state.existing[r])}</td><td>${fmt(requirement(r,shift))}</td><td>${fmt(freelance(r,shift))}</td></tr>`).join("");
-$("#exportContent").innerHTML=`<div class="export-fields">${exportInput("Nama superior","superior",e.superior)}${exportInput("Nama event","event",e.event)}${exportInput("Bulan & tahun","month",e.month)}${exportInput("Lokasi MWH","location",e.location)}</div><div class="field-label">Tabel yang dipakai</div><div class="choice-row"><label><input type="radio" name="expShift" value="Regular" ${shift==="Regular"?"checked":""}> Regular (1 Day Service)</label><label><input type="radio" name="expShift" value="Long" ${shift==="Long"?"checked":""}> Long Shift (Next Day)</label></div><div class="export-actions"><button class="btn" id="copyBody">📋 Salin isi email</button><button class="btn" id="copySubject">Salin judul email</button><button class="btn primary" id="downloadCsv">📊 Unduh Excel (CSV)</button></div><div class="subject" id="emailSubject">${esc(title)}</div><div class="preview" id="previewEmail"><p>Dear ${esc(e.superior||"[Nama superior]")},</p><p>Mohon Review dan Approvalnya untuk pengajuan MPP freelance untuk Event ${esc(e.event)} ${esc(e.month)} Multi Warehouse ${esc(e.location)} dengan rincian sebagai berikut:</p><b>TARGET</b><table><tbody><tr><th>${esc(e.event.toUpperCase())}</th><th>${esc(e.location.toUpperCase())}</th></tr><tr><td>Target Periode</td><td>${fmt(state.target)}</td></tr><tr><td>Target PO</td><td>${fmt(state.target)}</td></tr><tr><td>Target Shift</td><td>2</td></tr><tr><td>Target Output/Shift</td><td>${fmt(Math.floor(state.target/2))}</td></tr></tbody></table><b>MPP ${esc(e.location.toUpperCase())} ${shift==="Regular"?"Regular (1 Day Service)":"Long Shift (Next Day)"}</b><table><thead><tr><th>Role</th><th>MPP Existing</th><th>MPP Event</th><th>GAP MPP</th></tr></thead><tbody>${tableRows}<tr><th>Total</th><th>${fmt(roles.reduce((a,r)=>a+n(state.existing[r]),0))}</th><th>${fmt(roles.reduce((a,r)=>a+requirement(r,shift),0))}</th><th>${fmt(roles.reduce((a,r)=>a+freelance(r,shift),0))}</th></tr></tbody></table><p>Mohon review dan feedback atas pengajuan tersebut agar segera kami koordinasikan ke pihak terkait setelah mendapat approval.</p><p>Terima kasih</p></div><p class="hint">Salin isi email lalu tempelkan pada badan email. File CSV dapat dibuka di Excel dan aplikasi spreadsheet lain.</p>`;
-$("#exportContent").querySelectorAll("[data-export]").forEach(el=>el.addEventListener("change",()=>{state.export[el.dataset.export]=el.value;save();renderExport()}));$("#exportContent").querySelectorAll("[name=expShift]").forEach(el=>el.addEventListener("change",()=>{state.export.shift=el.value;save();renderExport()}));
-$("#copyBody").onclick=()=>copy(bodyText(),"Isi email disalin");$("#copySubject").onclick=()=>copy(title,"Judul email disalin");$("#downloadCsv").onclick=downloadCsv;
+function emailHtml(){
+ const e=state.export,s=e.shift;
+ const shiftName=s==="Regular"?"Regular (1 Day Service)":"Long Shift (Next Day)";
+ const base="border:1px solid #111;padding:6px 10px;";
+ const td=(value,extra="")=>"<td style=\""+base+extra+"\">"+value+"</td>";
+ const totalExisting=roles.reduce((a,r)=>a+n(state.existing[r]),0);
+ const totalNeed=roles.reduce((a,r)=>a+requirement(r,s),0);
+ const totalGap=roles.reduce((a,r)=>a+freelance(r,s),0);
+ let out="<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#111;line-height:1.5\">";
+ out+="<p style=\"margin:0 0 14px\">Dear "+esc(e.superior||"[Nama superior]")+",</p>";
+ out+="<p style=\"margin:0 0 14px\">Mohon Review dan Approvalnya untuk pengajuan MPP freelance untuk Event "+esc(e.event)+" "+esc(e.month)+" Multi Warehouse "+esc(e.location)+" dengan rincian sebagai berikut:</p>";
+ out+="<p style=\"margin:0 0 6px\"><b>TARGET</b></p>";
+ out+="<table style=\"border-collapse:collapse;width:100%;margin:0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:11pt\"><tbody>";
+ out+="<tr>"+td("<b>"+esc(e.event.toUpperCase())+"</b>","background:#9fc5e8;")+"<td style=\""+base+"background:#9fc5e8;text-align:center\"><b>"+esc(e.location.toUpperCase())+"</b></td></tr>";
+ out+="<tr>"+td("Target Periode")+td("<b>"+fmt(state.target)+"</b>","text-align:right;background:#fce4d6;")+"</tr>";
+ out+="<tr>"+td("Target PO")+td(fmt(state.target),"text-align:right;")+"</tr>";
+ out+="<tr>"+td("Target Shift")+td("2","text-align:right;")+"</tr>";
+ out+="<tr>"+td("Target Output/Shift")+td(fmt(Math.floor(state.target/2)),"text-align:right;")+"</tr></tbody></table>";
+ out+="<p style=\"margin:0 0 6px\"><b><span style=\"background:#ffff00\">MPP "+esc(e.location.toUpperCase())+" "+shiftName+"</span></b></p>";
+ out+="<table style=\"border-collapse:collapse;width:100%;margin:0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:11pt\"><thead><tr>";
+ ["Role","Existing","MPP Event","GAP MPP"].forEach(label=>{out+="<th style=\""+base+"background:#ddebf7;text-align:center\">"+label+"</th>"});
+ out+="</tr></thead><tbody>";
+ roles.forEach(r=>{const gap=freelance(r,s);out+="<tr>"+td(esc(r))+td(fmt(state.existing[r]),"text-align:center;")+td(fmt(requirement(r,s)),"text-align:center;background:#e2f0d9;")+td(fmt(gap),"text-align:center;"+(gap>0?"background:#fce4d6;":""))+"</tr>"});
+ out+="<tr>"+td("<b>Total</b>")+td("<b>"+fmt(totalExisting)+"</b>","text-align:center;")+td("<b>"+fmt(totalNeed)+"</b>","text-align:center;background:#e2f0d9;")+td("<b>"+fmt(totalGap)+"</b>","text-align:center;")+"</tr></tbody></table>";
+ out+="<p style=\"margin:0 0 4px\">Mohon review dan feedback dari "+esc(e.superior||"[Nama superior]")+" atas pengajuan tersebut di atas agar segera kami koordinasikan ke pihak yang terkait setelah mendapat approval.</p>";
+ out+="<p style=\"margin:0\">Terima kasih</p></div>";
+ return out;
+}
+function renderExport(){
+ const e=state.export,shift=e.shift,title=subject();
+ $("#exportContent").innerHTML='<div class="export-fields">'+exportInput("Nama superior","superior",e.superior)+exportInput("Nama event","event",e.event)+exportInput("Bulan & tahun","month",e.month)+exportInput("Lokasi MWH","location",e.location)+'</div><div class="field-label">Tabel yang dipakai</div><div class="choice-row"><label><input type="radio" name="expShift" value="Regular" '+(shift==="Regular"?"checked":"")+' > Regular (1 Day Service)</label><label><input type="radio" name="expShift" value="Long" '+(shift==="Long"?"checked":"")+' > Long Shift (Next Day)</label></div><div class="export-actions"><button class="btn" id="copyBody">📋 Salin isi email</button><button class="btn" id="copySubject">Salin judul email</button><button class="btn primary" id="downloadCsv">📊 Unduh Excel (CSV)</button></div><div class="subject" id="emailSubject">'+esc(title)+'</div><div class="preview" id="previewEmail">'+emailHtml()+'</div><p class="hint">Klik Salin isi email, lalu tempel ke badan email. Tabel dan warna ikut terbawa ke Gmail atau Outlook.</p>';
+ $("#exportContent").querySelectorAll("[data-export]").forEach(el=>el.addEventListener("change",()=>{state.export[el.dataset.export]=el.value;save();renderExport()}));
+ $("#exportContent").querySelectorAll("[name=expShift]").forEach(el=>el.addEventListener("change",()=>{state.export.shift=el.value;save();renderExport()}));
+ $("#copyBody").onclick=copyRichEmail;
+ $("#copySubject").onclick=()=>copy(title,"Judul email disalin");
+ $("#downloadCsv").onclick=downloadCsv;
 }
 function exportInput(label,key,val){return `<div class="field"><label for="ex-${key}">${label}</label><input id="ex-${key}" type="text" data-export="${key}" value="${esc(val)}"></div>`}
 function bodyText(){const e=state.export,s=e.shift;const lines=[`Dear ${e.superior||"[Nama superior]"},`,``,`Mohon Review dan Approvalnya untuk pengajuan MPP freelance untuk Event ${e.event} ${e.month} Multi Warehouse ${e.location} dengan rincian sebagai berikut:`,``,`TARGET`,`Event\t${e.event.toUpperCase()}\t${e.location.toUpperCase()}`,`Target Periode\t${fmt(state.target)}`,`Target PO\t${fmt(state.target)}`,`Target Shift\t2`,`Target Output/Shift\t${fmt(Math.floor(state.target/2))}`,``,`MPP ${e.location.toUpperCase()} ${s==="Regular"?"Regular (1 Day Service)":"Long Shift (Next Day)"}`,`Role\\tMPP Existing\\tMPP Event\\tGAP MPP`];roles.forEach(r=>lines.push(`${r}\t${fmt(state.existing[r])}\t${fmt(requirement(r,s))}\t${fmt(freelance(r,s))}`));lines.push(`Total\t${fmt(roles.reduce((a,r)=>a+n(state.existing[r]),0))}\t${fmt(roles.reduce((a,r)=>a+requirement(r,s),0))}\t${fmt(roles.reduce((a,r)=>a+freelance(r,s),0))}`,``,`Mohon review dan feedback atas pengajuan tersebut agar segera kami koordinasikan ke pihak terkait setelah mendapat approval.`,``,`Terima kasih`);return lines.join("\n")}
 function subject(){const e=state.export;return `<Mohon Konfirmasi> Pengajuan Pemenuhan MPP Freelance ${e.event} ${e.month} MWH ${e.location}`}
+async function copyRichEmail(){
+ const rich= emailHtml(),plain=bodyText();
+ try{
+  if(navigator.clipboard?.write&&window.ClipboardItem){
+   const item=new ClipboardItem({"text/html":new Blob([rich],{type:"text/html"}),"text/plain":new Blob([plain],{type:"text/plain"})});
+   await navigator.clipboard.write([item]);toast("Email berformat tabel disalin");
+  }else{await copy(plain,"Email disalin sebagai teks");}
+ }catch{await copy(plain,"Teks email disalin; format tabel tidak didukung di browser ini");}
+}
 async function copy(text,msg){try{await navigator.clipboard.writeText(text)}catch{const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();document.execCommand("copy");ta.remove()}toast(msg)}
 function downloadCsv(){const s=state.export.shift;const rows=[["Role","MPP Existing","MPP Event","GAP MPP"],...roles.map(r=>[r,state.existing[r],requirement(r,s),freelance(r,s)]),["Total",roles.reduce((a,r)=>a+n(state.existing[r]),0),roles.reduce((a,r)=>a+requirement(r,s),0),roles.reduce((a,r)=>a+freelance(r,s),0)]];const csv="\ufeff"+rows.map(row=>row.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=`MPP_Freelance_${state.export.location}_${s}.csv`;a.click();URL.revokeObjectURL(a.href);toast("File CSV berhasil diunduh")}
 let toastTimer;function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
