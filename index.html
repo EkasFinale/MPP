@@ -49,10 +49,10 @@
 (()=>{
 const roles=["Picker","Packer","Stocker","Inbound&Return","Carbox","Transporter","Dispatcher"];
 const prodRoles=["Picker","Packer","Carbox","Dispatcher"];
-const defaults={target:24163,threshold:.4,hoursRegular:9,hoursLong:12,breakMin:60,briefingMin:15,prayerMin:15,helloMin:30,existing:{Picker:6,Packer:9,Stocker:3,"Inbound&Return":3,Carbox:3,Transporter:0,Dispatcher:6},productivity:{Picker:1200,Packer:900,Carbox:2400,Dispatcher:1500},fixed:{Regular:{Stocker:3,"Inbound&Return":3,Transporter:0},Long:{Stocker:3,"Inbound&Return":3,Transporter:0}},manual:{Regular:{},Long:{}},longProductivityManual:{},simulation:{po:1000,hours:2,timeMode:"effective",nonproductiveMinutes:0,shift:"Regular",staffing:"existing",manual:{Picker:6,Packer:9,Checker:0}},export:{superior:"Mas Edis",event:"Double Date 12.12",month:"Desember 2026",location:"Bali",shift:"Long"}};
+const defaults={target:24163,threshold:.4,hoursRegular:9,hoursLong:12,breakMin:60,briefingMin:15,prayerMin:15,helloMin:30,existing:{Picker:6,Packer:9,Stocker:3,"Inbound&Return":3,Carbox:3,Transporter:0,Dispatcher:6},productivity:{Picker:1200,Packer:900,Carbox:2400,Dispatcher:1500},fixed:{Regular:{Stocker:3,"Inbound&Return":3,Transporter:0},Long:{Stocker:3,"Inbound&Return":3,Transporter:0}},manual:{Regular:{},Long:{}},longProductivityManual:{},simulation:{po:1000,hours:2,minutes:0,timeTotalMinutes:120,timeMode:"effective",nonproductiveMinutes:0,shift:"Regular",staffing:"existing",manual:{Picker:6,Packer:9,Checker:0}},export:{superior:"Mas Edis",event:"Double Date 12.12",month:"Desember 2026",location:"Bali",shift:"Long"}};
 let state=load();
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(){try{const v=JSON.parse(localStorage.getItem("freelance-dc-bali-v1"));return v?merge(structuredClone(defaults),v):structuredClone(defaults)}catch{return structuredClone(defaults)}}
+function load(){try{const v=JSON.parse(localStorage.getItem("freelance-dc-bali-v1"));if(!v)return structuredClone(defaults);const merged=merge(structuredClone(defaults),v);const sim=merged.simulation||{};const total=Number.isFinite(Number(v.simulation?.timeTotalMinutes))?Math.max(0,n(v.simulation.timeTotalMinutes)):Math.max(0,n(v.simulation?.hours??defaults.simulation.hours)*60+n(v.simulation?.minutes??defaults.simulation.minutes));sim.timeTotalMinutes=total;sim.hours=Number((total/60).toFixed(4));sim.minutes=total;return merged}catch{return structuredClone(defaults)}}
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k]))a[k]=merge(a[k]||{},b[k]);else a[k]=b[k]}return a}
 function save(){try{localStorage.setItem("freelance-dc-bali-v1",JSON.stringify(state))}catch{}}
 function n(v){const x=Number(v);return Number.isFinite(x)?x:0}function clamp(v,min=0){return Math.max(min,n(v))}
@@ -67,14 +67,15 @@ function durationLabel(hours){if(hours===null||!Number.isFinite(hours))return "T
 function renderSimulation(){
  const sim=state.simulation||{};
  const selected=(value,current)=>value===current?" selected":"";
- const remainingHours=Math.max(0,n(sim.hours)+n(sim.minutes)/60);
+ const remainingHours=Math.max(0,n(sim.timeTotalMinutes)/60);
  const activeHours=Math.max(0,remainingHours-(sim.timeMode==="deadline"?n(sim.nonproductiveMinutes)/60:0));
  const nonproductiveStyle=sim.timeMode==="deadline"?"":"display:none";
  let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Hitung kebutuhan Picker/Checker agar selesai tepat waktu, atau estimasi lembur jika jumlah orang tetap.</p></div></div>';
  out+='<div class="simulation-controls">';
  out+='<div class="field"><label for="simPO">PO tersisa</label><input id="simPO" data-sim="po" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.po)+'"></div>';
- out+='<div class="field"><label for="simHours">Jam tersisa</label><input id="simHours" data-sim="hours" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.hours)+'"></div>';
- out+='<div class="field"><label for="simMinutes">Menit tersisa</label><input id="simMinutes" data-sim="minutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="'+n(sim.minutes)+'"></div>';
+ out+='<div class="field"><label for="simHours">Jam tersisa</label><input id="simHours" data-sim="hours" type="number" min="0" step="0.01" inputmode="decimal" value="'+n(sim.hours)+'"></div>';
+ out+='<div class="field"><label for="simMinutes">Menit tersisa (total)</label><input id="simMinutes" data-sim="minutes" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.minutes)+'"></div>';
+ out+='<p class="simulation-note" style="grid-column:1/-1;margin:0">Jam dan menit adalah dua cara input untuk total waktu yang sama; mengubah salah satunya akan memperbarui yang lain.</p>';
  out+='<div class="field"><label for="simShift">Shift produktivitas</label><select id="simShift" data-sim="shift"><option value="Regular"'+selected("Regular",sim.shift)+'>Regular</option><option value="Long"'+selected("Long",sim.shift)+'>Long Shift</option></select></div>';
  out+='<div class="field"><label for="simTimeMode">Cara baca sisa waktu</label><select id="simTimeMode" data-sim="timeMode"><option value="effective"'+selected("effective",sim.timeMode)+'>Jam produktif efektif</option><option value="deadline"'+selected("deadline",sim.timeMode)+'>Waktu sampai deadline</option></select></div>';
  out+='<div class="field" id="simNonproductiveField" style="'+nonproductiveStyle+'"><label for="simNonproductive">Istirahat/aktivitas lain tersisa (menit)</label><input id="simNonproductive" data-sim="nonproductiveMinutes" type="number" min="0" step="5" inputmode="numeric" value="'+n(sim.nonproductiveMinutes)+'"></div>';
@@ -104,8 +105,8 @@ function renderSimulation(){
  $("#simulation").querySelectorAll("[data-sim]").forEach(el=>el.addEventListener("change",()=>{
   const key=el.dataset.sim;
   if(key==="po")sim.po=clamp(el.value);
-  else if(key==="hours")sim.hours=clamp(el.value);
-  else if(key==="minutes")sim.minutes=Math.min(59,clamp(el.value));
+  else if(key==="hours"){sim.timeTotalMinutes=Math.round(clamp(el.value)*60);sim.hours=Number((sim.timeTotalMinutes/60).toFixed(4));sim.minutes=sim.timeTotalMinutes;}
+  else if(key==="minutes"){sim.timeTotalMinutes=clamp(el.value);sim.hours=Number((sim.timeTotalMinutes/60).toFixed(4));sim.minutes=sim.timeTotalMinutes;}
   else if(key==="nonproductiveMinutes")sim.nonproductiveMinutes=Math.max(0,n(el.value));
   else if(key==="timeMode")sim.timeMode=el.value;
   else if(key==="shift")sim.shift=el.value;
