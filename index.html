@@ -129,7 +129,6 @@ function renderSimulation(){
  const selected=(value,current)=>value===current?" selected":"";
  const remainingHours=Math.max(0,n(sim.timeTotalMinutes)/60);
  const activeHours=remainingHours;
-old mode helper
  let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2><p>Masukkan PO dan sisa waktu kerja bersih untuk menghitung kebutuhan orang atau perkiraan lembur jika jumlah tim tetap.</p></div></div>';
  out+='<div class="simulation-controls">';
  out+='<div class="sim-section-title"><h3>1. PO dan waktu tersisa</h3><span>Isi angka pekerjaan yang masih harus diselesaikan</span><span class="sim-badge input">INPUT</span></div>';
