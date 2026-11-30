@@ -24,7 +24,7 @@
     <div class="brand"><div class="brand-mark" aria-hidden="true">DC</div><div><div class="eyebrow">MPP Planner</div><div class="brand-name">Kalkulator Freelance</div></div></div>
     <div class="action-row"><button class="btn" id="openExport" type="button">📤 <span>Export</span></button><button class="btn" id="openSettings" type="button">⚙ <span>Pengaturan</span></button></div>
   </header>
-  <section class="hero"><div><h1>Siap gas event? Cek kebutuhan MPP di sini.</h1><p>Masukkan target PO event untuk menghitung kebutuhan MPP Regular dan Long Shift secara otomatis.</p></div><div class="tag">● Data tersimpan otomatis di perangkat ini</div></section>
+  <section class="hero"><div><h1 id="heroTitle">Siap gas event? Cek kebutuhan MPP di sini.</h1><p id="heroDesc">Masukkan target PO event untuk menghitung kebutuhan MPP Regular dan Long Shift secara otomatis.</p></div><div class="tag">● Data tersimpan otomatis di perangkat ini</div></section>
   <nav class="planner-nav" aria-label="Menu perhitungan">
     <button class="menu-tab active" id="menuEvent" type="button" aria-current="page">Hitung Kebutuhan Event</button>
     <button class="menu-tab" id="menuOvertime" type="button">Hitung Kebutuhan Lembur</button>
@@ -119,6 +119,8 @@ function setMenu(view){
  $("#menuEvent").setAttribute("aria-current",eventActive?"page":"false");
  $("#menuOvertime").classList.toggle("active",!eventActive);
  $("#menuOvertime").setAttribute("aria-current",eventActive?"false":"page");
+ $("#heroTitle").textContent=eventActive?"Siap gas event? Cek kebutuhan MPP di sini.":"PO masih tersisa? Hitung kebutuhan lemburnya.";
+ $("#heroDesc").textContent=eventActive?"Masukkan target PO event untuk menghitung kebutuhan MPP Regular dan Long Shift secara otomatis.":"Masukkan PO tersisa dan waktu sampai deadline untuk menghitung kebutuhan Picker/Packer serta estimasi lembur.";
 }
 function render(){
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=Math.floor(n(state.target)/2);
