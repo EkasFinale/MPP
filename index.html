@@ -239,6 +239,45 @@ button,input,select,.panel,.card,.metric{transition:background-color .18s ease,b
  .staff-table input{width:70px;min-width:64px}
 }
 @media(prefers-reduced-motion:reduce){.staff-table tbody tr:not(.total):hover td{transition:none}}
+
+/* Mobile staffing tables: show every value without horizontal clipping */
+@media(max-width:600px){
+ html,body{max-width:100%;overflow-x:hidden}
+ .app,.planner-view,#eventView,#tables,.tables,.card{min-width:0;max-width:100%;width:100%}
+ .tables{grid-template-columns:minmax(0,1fr);gap:12px}
+ .card{overflow:hidden}
+ .card-head{min-width:0;flex-wrap:wrap;align-items:flex-start;gap:6px 10px;padding:12px}
+ .card-head h2{min-width:0;flex:1 1 auto}
+ .card-head>span{max-width:100%;white-space:normal;text-align:right;font-size:10px}
+ .table-wrap{min-width:0;width:100%;overflow:visible}
+ .staff-table{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0;font-size:12px}
+ .staff-table thead{display:none}
+ .staff-table tbody{display:grid;gap:8px;padding:9px}
+ .staff-table tr:not(.total){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.94);border-radius:13px;background:rgba(255,255,255,.38);box-shadow:0 3px 10px rgba(48,65,105,.045)}
+ .staff-table tr:not(.total) td{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;padding:9px 10px;border-top:1px solid rgba(142,158,183,.17);text-align:left}
+ .staff-table tr:not(.total) td:first-child{grid-column:1/-1;flex-direction:row;justify-content:flex-start;border-top:0;background:rgba(226,234,246,.55);font-weight:750}
+ .staff-table tr:not(.total) td:nth-child(2)::before{content:"MPP Existing"}
+ .staff-table tr:not(.total) td:nth-child(3)::before{content:"Kebutuhan"}
+ .staff-table tr:not(.total) td:nth-child(4)::before{content:"Freelance"}
+ .staff-table tr:not(.total) td:nth-child(2)::before,.staff-table tr:not(.total) td:nth-child(3)::before,.staff-table tr:not(.total) td:nth-child(4)::before{font-size:10px;line-height:1.2;color:var(--muted);font-weight:650}
+ .staff-table tr:not(.total) td.existing-val{font-size:13px}
+ .staff-table tr:not(.total) td.gap{background:rgba(210,243,222,.72);font-size:13px}
+ .card:nth-child(2) .staff-table tr:not(.total) td.gap{background:rgba(222,220,255,.74)}
+ .staff-table input{width:100%;min-width:0;max-width:150px;min-height:36px;padding:6px 8px;font-size:13px}
+ .staff-table tr.total{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:12px;background:rgba(225,232,242,.82)}
+ .staff-table tr.total td{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;padding:9px 8px;border:0;text-align:left;font-size:12px}
+ .staff-table tr.total td:first-child{grid-column:1/-1;border-bottom:1px solid rgba(139,156,183,.24);font-size:13px}
+ .staff-table tr.total td:nth-child(2)::before{content:"MPP Existing"}
+ .staff-table tr.total td:nth-child(3)::before{content:"Kebutuhan"}
+ .staff-table tr.total td:nth-child(4)::before{content:"Freelance"}
+ .staff-table tr.total td:nth-child(2)::before,.staff-table tr.total td:nth-child(3)::before,.staff-table tr.total td:nth-child(4)::before{font-size:9px;color:var(--muted);font-weight:650}
+}
+@media(max-width:360px){
+ .staff-table tbody{padding:7px}
+ .staff-table tr:not(.total) td{padding:8px}
+ .staff-table tr.total td{padding:8px 6px;font-size:11px}
+ .card-head>span{width:100%;text-align:left}
+}
 </style>
 </head>
 <body>
