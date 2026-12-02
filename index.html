@@ -830,6 +830,20 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
  .gap-comparison .cmp-existing:before{content:"Existing"}.gap-comparison .cmp-need:before{content:"Kebutuhan"}.gap-comparison .cmp-gap:before{content:"Gap"}
  .compare-card .gap-comparison .cmp-plan-name{display:table-cell;text-align:left;font-size:.8rem;align-self:center}
 }
+.compare-card .cmp-heading{padding-bottom:0}
+.compare-card .cmp-heading + p{margin:.25rem 0 1rem}
+.gap-comparison{font-variant-numeric:tabular-nums}
+.gap-comparison .cmp-regular{--accent:var(--green);--wash:var(--green-soft)}
+.gap-comparison .cmp-long{--accent:var(--purple);--wash:var(--purple-soft)}
+.compare-card .gap-comparison th[scope=colgroup]{background:var(--wash);color:var(--accent);box-shadow:inset 0 3px var(--accent)}
+.compare-card .gap-comparison .cmp-gap{background:var(--surface);color:var(--accent)}
+.compare-card .gap-comparison th.cmp-gap{background:var(--surface-2)}
+.compare-card .gap-comparison tbody .cmp-existing,.compare-card .gap-comparison tbody .cmp-need{font-weight:500}
+.gap-comparison .gap-value{display:inline-block;min-width:2.25rem;padding:.18rem .45rem;border-radius:.5rem;background:var(--wash);color:var(--accent);line-height:1.4}
+.gap-comparison .gap-value.zero{background:transparent;color:var(--muted);font-weight:500}
+.compare-card .gap-comparison tfoot :is(th,td){background:var(--surface-2);font-weight:800}
+.gap-comparison tfoot .gap-value{background:var(--accent);color:var(--surface)}
+@media(max-width:650px){.compare-card .gap-comparison .cmp-plan-name{color:var(--accent);border-left:3px solid var(--accent)}}
 </style>
 </head>
 <body>
@@ -1102,11 +1116,12 @@ function comparisonSummary(keys) {
 
 function comparisonTable(keys) {
  const plans = keys.map(key => planningPatterns[key]);
+ const tone = p => p.team === "Long" ? "cmp-long" : "cmp-regular";
  const planName = p => p.label + " · " + p.shifts + " shift";
  const totals = plans.map(() => ({need: 0, gap: 0}));
  let existingTotal = 0;
  function pair(p, need, gap) {
-   return `<td class="cmp-plan-name">${planName(p)}</td><td class="cmp-need">${fmtPeople(need)}</td><td class="cmp-gap">${fmtPeople(gap)}</td>`;
+   return `<td class="cmp-plan-name ${tone(p)}">${planName(p)}</td><td class="cmp-need">${fmtPeople(need)}</td><td class="cmp-gap ${tone(p)}"><span class="gap-value ${gap === 0 ? "zero" : ""}">${fmtPeople(gap)}</span></td>`;
  }
  function row(label, existing, pairs) {
    return `<tr><th scope="row">${label}</th><td class="cmp-existing">${fmtPeople(existing)}</td>${pairs}</tr>`;
@@ -1124,8 +1139,8 @@ function comparisonTable(keys) {
    return row(role, existing, pairs);
  }).join("");
  const foot = row("Total per shift", existingTotal, totals.map((t,i) => pair(plans[i],t.need,t.gap)).join(""));
- const headings = plans.map(p => `<th colspan="2" scope="colgroup">${planName(p)}</th>`).join("");
- const labels = plans.map(() => '<th scope="col">Kebutuhan</th><th scope="col" class="cmp-gap">Gap</th>').join("");
+ const headings = plans.map(p => `<th colspan="2" scope="colgroup" class="${tone(p)}">${planName(p)}</th>`).join("");
+ const labels = plans.map(p => `<th scope="col">Kebutuhan</th><th scope="col" class="cmp-gap ${tone(p)}">Gap</th>`).join("");
  return `<article class="card compare-card"><div class="cmp-heading"><h2>Rincian per posisi <small>/ shift</small></h2></div>
  <p>Gap = tambahan freelance yang dibutuhkan per posisi.</p>
  <table class="gap-comparison" aria-label="Kebutuhan dan gap freelance per shift"><thead><tr><th rowspan="2" scope="col">Posisi</th><th rowspan="2" scope="col">MPP Existing</th>${headings}</tr><tr>${labels}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></article>`;
