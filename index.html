@@ -62,7 +62,7 @@ button,input,select,.panel,.card,.metric{transition:background-color .18s ease,b
 /* Input and calculated value hierarchy */
 .target-field{width:min(100%,320px)}
 .target-field label{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.target-field label:after{content:"INPUT";display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;background:#fff0ca;border:1px solid #f0b440;color:#834700;font-size:10px;letter-spacing:.08em;font-weight:850}
+
 #targetPO{min-height:56px!important;padding:11px 14px!important;font-size:29px!important;font-weight:850!important;letter-spacing:.01em;background:linear-gradient(135deg,#fff0bd,#ffd886)!important;border:1px solid #e6a12b!important;box-shadow:0 0 0 3px rgba(239,169,53,.18),inset 0 1px 2px rgba(110,69,13,.1)!important;color:#563600!important}
 #targetPO:focus{background:linear-gradient(135deg,#fff5d7,#ffe3a7)!important;box-shadow:0 0 0 4px rgba(239,169,53,.26)!important}
 .field-hint{font-size:12px;color:#8b4b00;font-weight:650}.field-hint[hidden]{display:none}
@@ -844,6 +844,26 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 .compare-card .gap-comparison tfoot :is(th,td){background:var(--surface-2);font-weight:800}
 .gap-comparison tfoot .gap-value{background:var(--accent);color:var(--surface)}
 @media(max-width:650px){.compare-card .gap-comparison .cmp-plan-name{color:var(--accent);border-left:3px solid var(--accent)}}
+/* Target entry and shift selection */
+.target-panel #targetPO,.target-panel #targetPO:focus{
+ appearance:textfield;min-height:4rem!important;padding:.65rem 1rem!important;
+ background:var(--surface-2)!important;color:var(--ink)!important;border:1px solid var(--line)!important;
+ border-radius:1rem;box-shadow:none!important;font-size:clamp(1.875rem,4vw,2.375rem)!important;
+ font-weight:700!important;letter-spacing:-.035em;caret-color:var(--blue)
+}
+.target-panel #targetPO:focus{outline:2px solid var(--blue)!important;outline-offset:2px;background:var(--surface)!important}
+#targetPO::-webkit-inner-spin-button,#targetPO::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.target-panel .target-field label::after{content:none}
+#planningChoice>small{color:var(--muted);font-size:.8125rem}
+#planningChoice .planning-options{background:var(--surface-2);border-radius:1rem;padding:.25rem;gap:.25rem}
+#planningChoice .planning-option{position:relative;align-content:center;min-height:3.5rem;padding:.5rem .625rem;border:1px solid transparent;border-radius:.8rem;background:transparent;box-shadow:none;color:var(--muted)}
+#planningChoice .planning-option[aria-pressed=true]{color:var(--ink);background:var(--surface);border-color:var(--line);box-shadow:0 1px 3px rgba(18,37,66,.09)}
+#planningChoice .planning-option b::before{content:none}
+#planningChoice .planning-option b{display:flex;align-items:center;justify-content:space-between;gap:.25rem}
+#planningChoice .planning-option[aria-pressed=true] b::after{content:"✓";font-size:.75rem;color:var(--blue)}
+#planningChoice .planning-option:focus-visible,#resetManual:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.target-panel #resetManual{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted);font-weight:600}
+.help .input-swatch{background:var(--surface-2);border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -874,7 +894,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 
     <div class="action-strip"><button id="createRequest" class="btn primary" type="button">📨 Buat pengajuan</button><span>Rincian kebutuhan bisa langsung disiapkan untuk email.</span></div>
     <section id="tables" class="tables" aria-label="Kebutuhan tenaga kerja"></section>
-    <div class="help"><span class="help-icon" aria-hidden="true">ℹ️</span><div class="help-content"><b class="help-title">Cara baca halaman ini</b><div class="help-grid"><div class="help-item"><i class="input-swatch" aria-hidden="true"></i><span><b>Target PO</b><small>Isi angka di kotak oranye.</small></span></div><div class="help-item"><span class="auto-swatch" aria-hidden="true">↻</span><span><b>Kebutuhan</b><small>Terhitung otomatis, bisa diedit.</small></span></div><div class="help-item"><i class="legend-swatch" aria-hidden="true"></i><span><b>Ubah manual</b><small>Kotak kuning menandai nilai yang diedit.</small></span></div><div class="help-item"><span class="formula-swatch" aria-hidden="true">−</span><span><b>Freelance</b><small>Kebutuhan dikurangi MPP Existing. Atur Existing di Pengaturan.</small></span></div></div></div></div>
+    <div class="help"><span class="help-icon" aria-hidden="true">ℹ️</span><div class="help-content"><b class="help-title">Cara baca halaman ini</b><div class="help-grid"><div class="help-item"><i class="input-swatch" aria-hidden="true"></i><span><b>Target PO</b><small>Masukkan jumlah PO yang akan diproses.</small></span></div><div class="help-item"><span class="auto-swatch" aria-hidden="true">↻</span><span><b>Kebutuhan</b><small>Terhitung otomatis, bisa diedit.</small></span></div><div class="help-item"><i class="legend-swatch" aria-hidden="true"></i><span><b>Ubah manual</b><small>Kotak kuning menandai nilai yang diedit.</small></span></div><div class="help-item"><span class="formula-swatch" aria-hidden="true">−</span><span><b>Freelance</b><small>Kebutuhan dikurangi MPP Existing. Atur Existing di Pengaturan.</small></span></div></div></div></div>
   </section>
   <section id="overtimeView" class="planner-view" hidden>
     <section id="simulation" aria-label="Simulasi PO tersisa"></section>
@@ -1150,7 +1170,7 @@ function render(){
  const selected=selectedPatterns();
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=targetPerShift();
  const regularGap=sum("Regular"),longGap=sum("Long");
- $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><small>Pilih beberapa pola untuk membandingkan.</small><div class="planning-options">${Object.entries(planningPatterns).map(([key,plan])=>`<button type="button" class="planning-option ${selected.includes(key)?"active":""}" data-plan="${key}" aria-pressed="${selected.includes(key)}"><b>${plan.label}</b><small>1 hari · ${plan.shifts} shift</small></button>`).join("")}</div>`;
+ $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><small>Pilih satu atau beberapa pola.</small><div class="planning-options">${Object.entries(planningPatterns).map(([key,plan])=>`<button type="button" class="planning-option ${selected.includes(key)?"active":""}" data-plan="${key}" aria-pressed="${selected.includes(key)}"><b>${plan.label}</b><small>1 hari · ${plan.shifts} shift</small></button>`).join("")}</div>`;
  $("#planningChoice").querySelectorAll("[data-plan]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.plan;
  const next=selected.includes(key)?selected.filter(value=>value!==key):[...selected,key];
  if(!next.length){toast("Pilih minimal satu pola");return}
