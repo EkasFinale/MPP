@@ -40,8 +40,8 @@ input[type=number]:focus,.simulation-controls input:focus,.simulation-controls s
 .metric.green{background:linear-gradient(135deg,rgba(194,244,213,.78),rgba(255,255,255,.58));border-color:rgba(121,207,157,.65)}
 .metric:nth-child(3){background:linear-gradient(135deg,rgba(220,218,255,.8),rgba(255,255,255,.6));border-color:rgba(164,156,244,.64)}
 .metric:nth-child(3) .metric-value{color:#6157c8}
-.card:nth-child(2){border-color:rgba(164,156,244,.55)}
-.card:nth-child(2) .gap{background:rgba(222,220,255,.76);color:#5d55c5}
+.card:is(:nth-child(2),.long-shift){border-color:rgba(164,156,244,.55)}
+.card:is(:nth-child(2),.long-shift) .gap{background:rgba(222,220,255,.76);color:#5d55c5}
 .staff-table th,.simulation-table th{background:rgba(225,232,242,.78);color:#36455c}
 .staff-table td,.simulation-table td{border-top-color:rgba(142,158,183,.22)}
 .staff-table tr.total td{background:rgba(225,232,242,.72);border-top-color:rgba(139,156,183,.35)}
@@ -190,7 +190,7 @@ button,input,select,.panel,.card,.metric{transition:background-color .18s ease,b
 .card-head{padding:15px 17px;background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(242,246,253,.58));}
 .card-head h2{font-size:16px;letter-spacing:-.015em}
 .card-head>span{padding:5px 9px;border-radius:999px;background:rgba(225,233,246,.72);font-size:10px;font-weight:700;white-space:nowrap}
-.card:nth-child(2) .card-head>span{background:rgba(225,220,255,.72);color:#5d55c5}
+.card:is(:nth-child(2),.long-shift) .card-head>span{background:rgba(225,220,255,.72);color:#5d55c5}
 .card-info{padding:9px 16px;background:rgba(245,248,253,.42)}
 .table-wrap{overflow:auto;overscroll-behavior-x:contain}
 .staff-table{font-size:13px}
@@ -205,7 +205,7 @@ button,input,select,.panel,.card,.metric{transition:background-color .18s ease,b
 .staff-table input.manual{background:linear-gradient(135deg,#fff0b4,#ffdf72)!important;border:1px solid #d59c08!important;box-shadow:0 0 0 2px rgba(235,174,35,.16),inset 0 1px 0 rgba(255,255,255,.55);color:#493500}
 .staff-table td.gap{font-size:14px}
 .staff-table tr.total td{padding-top:11px;padding-bottom:11px;font-weight:800}
-.card:nth-child(2) .staff-table td.gap{background:rgba(222,220,255,.75);color:#5d55c5}
+.card:is(:nth-child(2),.long-shift) .staff-table td.gap{background:rgba(222,220,255,.75);color:#5d55c5}
 @media(max-width:950px){
  .target-panel{grid-template-columns:minmax(0,1fr) auto}
  .target-panel .module-summary{grid-column:1/-1}
@@ -262,7 +262,7 @@ button,input,select,.panel,.card,.metric{transition:background-color .18s ease,b
  .staff-table tr:not(.total) td:nth-child(2)::before,.staff-table tr:not(.total) td:nth-child(3)::before,.staff-table tr:not(.total) td:nth-child(4)::before{font-size:10px;line-height:1.2;color:var(--muted);font-weight:650}
  .staff-table tr:not(.total) td.existing-val{font-size:13px}
  .staff-table tr:not(.total) td.gap{background:rgba(210,243,222,.72);font-size:13px}
- .card:nth-child(2) .staff-table tr:not(.total) td.gap{background:rgba(222,220,255,.74)}
+ .card:is(:nth-child(2),.long-shift) .staff-table tr:not(.total) td.gap{background:rgba(222,220,255,.74)}
  .staff-table input{width:100%;min-width:0;max-width:150px;min-height:36px;padding:6px 8px;font-size:13px}
  .staff-table tr.total{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:12px;background:rgba(225,232,242,.82)}
  .staff-table tr.total td{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;padding:9px 8px;border:0;text-align:left;font-size:12px}
@@ -492,7 +492,7 @@ button{cursor:pointer}
 .card-head h2{font-size:1rem}
 .card-head>span{font-size:.75rem}
 .card:nth-child(1){border-top:3px solid var(--green-line)}
-.card:nth-child(2){border-top:3px solid var(--purple-line);border-color:var(--line)}
+.card:is(:nth-child(2),.long-shift){border-top:3px solid var(--purple-line);border-color:var(--line)}
 .card-info{font-size:.75rem}
 .card-info summary{min-height:2.75rem;font-size:.8125rem}
 .staff-table{font-size:.8125rem}
@@ -501,7 +501,7 @@ button{cursor:pointer}
 .staff-table input{min-width:4rem;min-height:2.75rem;width:5rem;border-radius:.625rem;font-size:.875rem;font-variant-numeric:tabular-nums}
 .staff-table input.manual,.simulation-table input.manual{background:var(--manual)!important;border:1px solid #c49c13!important;color:#382d04}
 .gap{background:var(--green-soft);color:var(--green)}
-.card:nth-child(2) .gap{background:var(--purple-soft);color:var(--purple)}
+.card:is(:nth-child(2),.long-shift) .gap{background:var(--purple-soft);color:var(--purple)}
 .help{padding:1rem;border-radius:1rem;line-height:1.5}
 .help-title{font-size:.875rem}
 .help-item,.help-item small{font-size:.75rem}
@@ -718,7 +718,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
  .card-head,.staff-table th,.simulation-table th,.settings-group>summary{background:#202d40;color:#e5ecf5}
  .staff-table td,.simulation-table td{border-color:#344359}
  .staff-table tr.total td{background:#202d40}
- .gap,.card:nth-child(2) .gap{background:#202d40}
+ .gap,.card:is(:nth-child(2),.long-shift) .gap{background:#202d40}
  .btn,.close{background:#202d40;border-color:#3a4a61;color:var(--ink)}
  .btn.primary{background:var(--blue-dark);border-color:var(--blue-dark);color:white}
  .menu-tab.active,.export-preview-tabs [aria-selected=true],.segmented-control input:checked+span{background:#2c4a70;color:#fff}
@@ -778,9 +778,19 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
  #tables .staff-table tbody tr td:not(:first-child)::before{font-size:.75rem;line-height:1.25;font-weight:600}
  #tables .staff-table input{max-width:5rem;min-height:44px}
  #tables .staff-table tbody tr td.gap{font-size:1.375rem;font-weight:800;background:var(--green-soft);color:var(--green)}
- #tables .card:nth-child(2) .staff-table tbody tr td.gap{background:var(--purple-soft);color:var(--purple)}
+ #tables .card:is(:nth-child(2),.long-shift) .staff-table tbody tr td.gap{background:var(--purple-soft);color:var(--purple)}
  #tables .staff-table tbody tr td.gap::before{color:inherit}
 }
+#toolbarRequest{display:none}
+.planning-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:360px){.planning-options{grid-template-columns:1fr}}
+@media(min-width:701px){
+ .planner-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+ .planner-toolbar .planner-nav{margin:0}
+ #toolbarRequest{display:inline-flex}
+ #eventView .action-strip,#openOvertimeRequest{display:none}
+}
+@media(min-width:951px){#tables>.card:only-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -796,10 +806,10 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
     </div>
     <div class="action-row"><button class="btn" id="openExport" type="button">📤 <span>Export</span></button><button class="btn" id="openSettings" type="button">⚙ <span>Pengaturan</span></button></div>
   </header>
-  <nav class="planner-nav" aria-label="Menu perhitungan">
+  <div class="planner-toolbar"><nav class="planner-nav" aria-label="Menu perhitungan">
     <button class="menu-tab active" id="menuEvent" type="button" aria-current="page">Event</button>
     <button class="menu-tab" id="menuOvertime" type="button">Lembur</button>
-  </nav>
+  </nav><button type="button" class="btn primary" id="toolbarRequest">Buat pengajuan</button></div>
   <section id="eventView" class="planner-view">
     <section class="panel target-panel" aria-label="Target PO">
       <div class="field target-field"><label for="targetPO">Total Target PO</label><input id="targetPO" type="number" min="0" step="1" inputmode="numeric" value="24163"><small class="field-hint" id="targetHint" role="status" hidden>Isi target PO untuk melihat kebutuhan MPP.</small></div>
@@ -826,10 +836,10 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 (()=>{
 const roles=["Picker","Packer","Stocker","Inbound","Return","Carbox","Dispatcher"];
 const prodRoles=["Picker","Packer","Carbox","Dispatcher"];
-const defaults={target:24163,threshold:.4,hoursRegular:9,hoursLong:12,breakMin:60,briefingMin:15,prayerMin:15,helloMin:30,calculationMode:"productivity",planningMode:"event",moduleTeam:{Picker:2,Packer:3,Stocker:1,Inbound:.5,Return:.5,Carbox:1,Dispatcher:1},existing:{Picker:6,Packer:9,Stocker:3,Inbound:2,Return:1,Carbox:3,Dispatcher:6},productivity:{Picker:1200,Packer:900,Carbox:2400,Dispatcher:1500},fixed:{Regular:{Stocker:3,Inbound:1.5,Return:1.5},Long:{Stocker:3,Inbound:1.5,Return:1.5}},manual:{Regular:{},Long:{}},longProductivityManual:{},simulation:{po:1000,hours:2,minutes:0,timeTotalMinutes:120,timeMode:"effective",nonproductiveMinutes:0,shift:"Regular",staffing:"existing",manual:{Picker:6,Packer:9,Checker:0},productivityManual:{Regular:{},Long:{}}},overtimeRequest:{superior:"",date:"",start:"",end:"",reason:""},export:{superior:"Mas Edis",event:"Double Date 12.12",month:"Desember 2026",location:"Bali",shift:"Long"}};
+const defaults={target:24163,threshold:.4,hoursRegular:9,hoursLong:12,breakMin:60,briefingMin:15,prayerMin:15,helloMin:30,calculationMode:"productivity",planningMode:"long",moduleTeam:{Picker:2,Packer:3,Stocker:1,Inbound:.5,Return:.5,Carbox:1,Dispatcher:1},existing:{Picker:6,Packer:9,Stocker:3,Inbound:2,Return:1,Carbox:3,Dispatcher:6},productivity:{Picker:1200,Packer:900,Carbox:2400,Dispatcher:1500},fixed:{Regular:{Stocker:3,Inbound:1.5,Return:1.5},Long:{Stocker:3,Inbound:1.5,Return:1.5}},manual:{Regular:{},Long:{}},longProductivityManual:{},simulation:{po:1000,hours:2,minutes:0,timeTotalMinutes:120,timeMode:"effective",nonproductiveMinutes:0,shift:"Regular",staffing:"existing",manual:{Picker:6,Packer:9,Checker:0},productivityManual:{Regular:{},Long:{}}},overtimeRequest:{superior:"",date:"",start:"",end:"",reason:""},export:{superior:"Mas Edis",event:"Double Date 12.12",month:"Desember 2026",location:"Bali",shift:"Long"}};
 let state=load();let settingsDirty=false,settingsSnapshot=null;const infoOpen={Regular:false,Long:false};
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(){try{const v=JSON.parse(localStorage.getItem("freelance-dc-bali-v1"));if(!v)return structuredClone(defaults);const merged=merge(structuredClone(defaults),v);if(v.existing?.Inbound===undefined&&v.existing?.Return===undefined&&v.existing?.["Inbound&Return"]!==undefined){const total=n(v.existing["Inbound&Return"]);merged.existing.Inbound=total*2/3;merged.existing.Return=total/3}else if(n(v.existing?.Inbound)===1.5&&n(v.existing?.Return)===1.5){merged.existing.Inbound=2;merged.existing.Return=1}delete merged.existing["Inbound&Return"];delete merged.existing.Transporter;for(const s of ["Regular","Long"]){const old=v.fixed?.[s]?.["Inbound&Return"];if(v.fixed?.[s]?.Inbound===undefined&&v.fixed?.[s]?.Return===undefined&&old!==undefined){merged.fixed[s].Inbound=n(old)/2;merged.fixed[s].Return=n(old)/2}delete merged.fixed[s]["Inbound&Return"];delete merged.fixed[s].Transporter;if(v.manual?.[s]?.["Inbound&Return"]!==undefined&&v.manual?.[s]?.Inbound===undefined&&v.manual?.[s]?.Return===undefined){const oldNeed=n(v.manual[s]["Inbound&Return"]);merged.manual[s].Inbound=oldNeed/2;merged.manual[s].Return=oldNeed/2}delete merged.manual[s]["Inbound&Return"];delete merged.manual[s].Transporter}delete merged.moduleTeam.Transporter;const sim=merged.simulation||{};const total=Number.isFinite(Number(v.simulation?.timeTotalMinutes))?Math.max(0,n(v.simulation.timeTotalMinutes)):Math.max(0,n(v.simulation?.hours??defaults.simulation.hours)*60+n(v.simulation?.minutes??defaults.simulation.minutes));sim.timeTotalMinutes=total;sim.hours=Number((total/60).toFixed(4));sim.minutes=total;return merged}catch{return structuredClone(defaults)}}
+function load(){try{const v=JSON.parse(localStorage.getItem("freelance-dc-bali-v1"));if(!v)return structuredClone(defaults);const merged=merge(structuredClone(defaults),v);if(v.existing?.Inbound===undefined&&v.existing?.Return===undefined&&v.existing?.["Inbound&Return"]!==undefined){const total=n(v.existing["Inbound&Return"]);merged.existing.Inbound=total*2/3;merged.existing.Return=total/3}else if(n(v.existing?.Inbound)===1.5&&n(v.existing?.Return)===1.5){merged.existing.Inbound=2;merged.existing.Return=1}delete merged.existing["Inbound&Return"];delete merged.existing.Transporter;for(const s of ["Regular","Long"]){const old=v.fixed?.[s]?.["Inbound&Return"];if(v.fixed?.[s]?.Inbound===undefined&&v.fixed?.[s]?.Return===undefined&&old!==undefined){merged.fixed[s].Inbound=n(old)/2;merged.fixed[s].Return=n(old)/2}delete merged.fixed[s]["Inbound&Return"];delete merged.fixed[s].Transporter;if(v.manual?.[s]?.["Inbound&Return"]!==undefined&&v.manual?.[s]?.Inbound===undefined&&v.manual?.[s]?.Return===undefined){const oldNeed=n(v.manual[s]["Inbound&Return"]);merged.manual[s].Inbound=oldNeed/2;merged.manual[s].Return=oldNeed/2}delete merged.manual[s]["Inbound&Return"];delete merged.manual[s].Transporter}delete merged.moduleTeam.Transporter;const sim=merged.simulation||{};const total=Number.isFinite(Number(v.simulation?.timeTotalMinutes))?Math.max(0,n(v.simulation.timeTotalMinutes)):Math.max(0,n(v.simulation?.hours??defaults.simulation.hours)*60+n(v.simulation?.minutes??defaults.simulation.minutes));sim.timeTotalMinutes=total;sim.hours=Number((total/60).toFixed(4));sim.minutes=total;if(merged.planningMode==="event")merged.planningMode="long";return merged}catch{return structuredClone(defaults)}}
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k]))a[k]=merge(a[k]||{},b[k]);else a[k]=b[k]}return a}
 function save(){try{localStorage.setItem("freelance-dc-bali-v1",JSON.stringify(state))}catch{}}
 function n(v){const x=Number(v);return Number.isFinite(x)?x:0}function clamp(v,min=0){return Math.max(min,n(v))}
@@ -840,11 +850,17 @@ function longProd(role){if(Object.hasOwn(state.longProductivityManual,role))retu
 function roundedNeed(raw){const base=Math.floor(raw),dec=raw-base;return base+(dec+1e-9>=n(state.threshold)?1:0)}
 function roleProd(role,shift){return shift==="Regular"?n(state.productivity[role]):longProd(role)}
 function moduleCapacityPerShift(shift){return n(state.moduleTeam.Picker)*roleProd("Picker",shift)}
-function modulesForShift(shift){const shiftTarget=Math.ceil(n(state.target)/2),pickerCapacity=roleProd("Picker",shift)*n(state.moduleTeam.Picker);return pickerCapacity>0?roundedNeed(shiftTarget/pickerCapacity):0}
-function modulesPerDay(shift){if(state.planningMode==="regular")return shift==="Regular"?modulesForShift("Regular")*2:0;return modulesForShift(shift)}
+const planningPatterns = {
+ regular: { label: "Reguler", shifts: 2, team: "Regular" },
+ regular3: { label: "Reguler", shifts: 3, team: "Regular" },
+ long: { label: "Longshift", shifts: 2, team: "Long" }
+};
+function activePattern() { return planningPatterns[state.planningMode] || planningPatterns.long; }
+function targetPerShift() { return Math.ceil(n(state.target) / activePattern().shifts); }
+function planSchedule() { return "1 hari · " + activePattern().shifts + " shift"; }
+function modulesForShift(shift){const shiftTarget=targetPerShift(),pickerCapacity=roleProd("Picker",shift)*n(state.moduleTeam.Picker);return pickerCapacity>0?roundedNeed(shiftTarget/pickerCapacity):0}
 function renderModuleSummary(targetShift, regularGap, longGap) {
- const daily = state.planningMode === "regular";
- const period = daily ? "shift" : "hari";
+ const team = activePattern().team;
  function card(shift, label, gap) {
    const regular = shift === "Regular";
    const modules = modulesForShift(shift);
@@ -855,12 +871,12 @@ function renderModuleSummary(targetShift, regularGap, longGap) {
      <div class="module-day"><b>${gap > 0 ? "Tambahan " + fmtPeople(gap) + " orang" : "Tim existing cukup"}</b></div>
    </article>`;
  }
- const cards = daily ? card("Regular","Tiap shift",regularGap) : card("Regular","Hari 1",regularGap) + card("Long","Hari 2",longGap);
- return `<div class="module-summary-head"><b>Rekomendasi tim</b><div class="module-target-shift"><span>Target per ${period}</span><strong>${fmt(targetShift)} PO</strong></div></div>
-   <div class="module-shifts ${daily ? "one-plan" : ""}">${cards}</div>
+ const cards = card(team, "Tiap shift", team === "Regular" ? regularGap : longGap);
+ return `<div class="module-summary-head"><b>Rekomendasi tim</b><div class="module-target-shift"><span>Target per shift</span><strong>${fmt(targetShift)} PO</strong></div></div>
+   <div class="module-shifts one-plan">${cards}</div>
    <details class="team-basis"><summary>Dasar hitung</summary><p>Rekomendasi modul memakai target PO dan produktivitas Picker. Tambahan orang dihitung dari kekurangan tiap posisi di tabel, termasuk perubahan manual. Tabel memakai metode ${state.calculationMode === "module" ? "komposisi modul" : "produktivitas per posisi"}.</p></details>`;
 }
-function calculated(role,shift){const shiftTarget=Math.ceil(n(state.target)/2);if(state.calculationMode==="module"){const modules=modulesForShift(shift);if(role==="Inbound"||role==="Return"){const inboundRaw=modules*n(state.moduleTeam.Inbound),returnRaw=modules*n(state.moduleTeam.Return),returnWhole=Math.floor(returnRaw+1e-9);return role==="Return"?returnWhole:inboundRaw+(returnRaw-returnWhole)}return modules*n(state.moduleTeam[role])}if(prodRoles.includes(role)){const p=shift==="Regular"?n(state.productivity[role]):longProd(role);if(!p)return 0;return roundedNeed(shiftTarget/p)}return n(state.fixed[shift][role])}
+function calculated(role,shift){const shiftTarget=targetPerShift();if(state.calculationMode==="module"){const modules=modulesForShift(shift);if(role==="Inbound"||role==="Return"){const inboundRaw=modules*n(state.moduleTeam.Inbound),returnRaw=modules*n(state.moduleTeam.Return),returnWhole=Math.floor(returnRaw+1e-9);return role==="Return"?returnWhole:inboundRaw+(returnRaw-returnWhole)}return modules*n(state.moduleTeam[role])}if(prodRoles.includes(role)){const p=shift==="Regular"?n(state.productivity[role]):longProd(role);if(!p)return 0;return roundedNeed(shiftTarget/p)}return n(state.fixed[shift][role])}
 function requirement(role,shift){return Object.prototype.hasOwnProperty.call(state.manual[shift],role)?n(state.manual[shift][role]):calculated(role,shift)}
 function freelance(role,shift){return Math.max(0,requirement(role,shift)-n(state.existing[role]))}
 function durationLabel(hours){if(hours===null||!Number.isFinite(hours))return "Tidak dapat dihitung";const minutes=Math.max(0,Math.ceil(hours*60-1e-9));if(minutes===0)return "0 menit";const h=Math.floor(minutes/60),m=minutes%60;return (h?h+" jam":"")+(h&&m?" ":"")+(m?m+" menit":"")}
@@ -1024,23 +1040,23 @@ function setMenu(view){
  $("#menuOvertime").setAttribute("aria-current",eventActive?"false":"page");
 }
 function render(){
- const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=Math.ceil(n(state.target)/2);
+ const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=targetPerShift();
  const regularGap=sum("Regular"),longGap=sum("Long");
- $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><div class="planning-options"><button type="button" class="planning-option ${state.planningMode==="regular"?"active":""}" data-plan="regular" aria-pressed="${state.planningMode==="regular"}"><b>Reguler</b><small>1 hari · 2 shift</small></button><button type="button" class="planning-option ${state.planningMode==="event"?"active":""}" data-plan="event" aria-pressed="${state.planningMode==="event"}"><b>Event</b><small>Double Date, Payday</small></button></div>`;
+ $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><div class="planning-options">${Object.entries(planningPatterns).map(([key,plan])=>`<button type="button" class="planning-option ${plan===activePattern()?"active":""}" data-plan="${key}" aria-pressed="${plan===activePattern()}"><b>${plan.label}</b><small>1 hari · ${plan.shifts} shift</small></button>`).join("")}</div>`;
  $("#planningChoice").querySelectorAll("[data-plan]").forEach(btn=>btn.addEventListener("click",()=>{state.planningMode=btn.dataset.plan;save();render()}))
  const moduleSummary=$("#moduleSummary");moduleSummary.hidden=n(state.target)<=0;moduleSummary.innerHTML=renderModuleSummary(targetShift,regularGap,longGap)
  const targetInput=$("#targetPO");
  if(document.activeElement!==targetInput)targetInput.value=state.target;
  $("#targetHint").hidden=!(targetInput.value===""||n(targetInput.value)===0);
- $("#tables").innerHTML=(state.planningMode==="regular"?["Regular"]:["Regular","Long"]).map(s=>table(s)).join("");
+ $("#tables").innerHTML=table(activePattern().team);
  renderSimulation();
  if($("#settingsBackdrop").classList.contains("open"))refreshSettingsValues();if($("#exportBackdrop").classList.contains("open"))renderExport();
 }
 function table(shift){const title=shift==="Regular"?"MPP Regular":"MPP Long Shift";const totalExisting=roles.reduce((a,r)=>a+n(state.existing[r]),0),totalNeed=roles.reduce((a,r)=>a+requirement(r,shift),0),totalGap=roles.reduce((a,r)=>a+freelance(r,shift),0);
  const help=state.calculationMode==="module"?(shift==="Regular"?"Jumlah modul dihitung dari target PO per shift ÷ produktivitas Picker ÷ Picker per modul, lalu dibulatkan ke atas. Kebutuhan setiap role adalah jumlah modul × komposisi role per modul. Jika hasil Inbound/Return pecahan, Return dibulatkan ke bawah dan sisanya dialihkan ke Inbound.":"Jumlah modul memakai produktivitas Picker Long Shift. Kebutuhan setiap role adalah jumlah modul × komposisi role per modul. Jika hasil Inbound/Return pecahan, Return dibulatkan ke bawah dan sisanya dialihkan ke Inbound."):(shift==="Regular"?"Kebutuhan Regular dihitung dari target PO per shift dan produktivitas Regular per orang. Role pendukung memakai jumlah tetap dari Pengaturan. Freelance adalah selisih kebutuhan dengan MPP Existing.":"Kebutuhan Long Shift memakai produktivitas Long Shift (otomatis mengikuti jam efektif dan bisa diubah di Pengaturan). Role pendukung memakai jumlah tetap. Freelance adalah selisih kebutuhan dengan MPP Existing.");
  const badge=state.calculationMode==="module"?` · ${modulesForShift(shift)} modul`:"";
- const schedule=state.planningMode==="regular"?"2 shift · 1 hari":shift==="Regular"?"Hari 1 · Regular":"Hari 2 · Long Shift";
- return `<article class="card"><div class="card-head"><h2>${title}</h2><span>${schedule}${badge}</span></div><details class="card-info" data-info="${shift}" ${infoOpen[shift]?"open":""}><summary>Bagaimana angka kebutuhan dihitung?</summary><p>${help}</p><p>Angka desimal pada komposisi menunjukkan porsi orang per modul. Kebutuhan bisa diedit langsung; kotak kuning menandakan ubahan manual.</p></details><div class="table-wrap"><table class="staff-table"><thead><tr><th>Role</th><th>Kebutuhan</th><th>MPP Existing</th><th>Freelance</th></tr></thead><tbody>${roles.map(r=>{const manual=Object.hasOwn(state.manual[shift],r);return `<tr><td><span class="role-label"><span class="role-icon" aria-hidden="true">${({"Picker":"🛒","Packer":"📦","Stocker":"🗄️","Inbound":"📥","Return":"↩️","Carbox":"🏷️","Dispatcher":"🧭"})[r]||"•"}</span>${r}</span></td><td><input type="number" min="0" step="0.1" inputmode="decimal" aria-label="${shift}: ${r} - Kebutuhan" data-need="${shift}|${r}" class="${manual?"manual":""}" value="${requirement(r,shift)}"></td><td class="existing-val">${fmtPeople(state.existing[r])}</td><td class="gap">${fmtPeople(freelance(r,shift))}</td></tr>`}).join("")}<tr class="total"><td>Total</td><td>${fmtPeople(totalNeed)}</td><td>${fmtPeople(totalExisting)}</td><td class="gap">${fmtPeople(totalGap)}</td></tr></tbody></table></div></article>`}
+ const schedule=planSchedule();
+ return `<article class="card ${shift==="Long"?"long-shift":""}"><div class="card-head"><h2>${title}</h2><span>${schedule}${badge}</span></div><details class="card-info" data-info="${shift}" ${infoOpen[shift]?"open":""}><summary>Bagaimana angka kebutuhan dihitung?</summary><p>${help}</p><p>Angka desimal pada komposisi menunjukkan porsi orang per modul. Kebutuhan bisa diedit langsung; kotak kuning menandakan ubahan manual.</p></details><div class="table-wrap"><table class="staff-table"><thead><tr><th>Role</th><th>Kebutuhan</th><th>MPP Existing</th><th>Freelance</th></tr></thead><tbody>${roles.map(r=>{const manual=Object.hasOwn(state.manual[shift],r);return `<tr><td><span class="role-label"><span class="role-icon" aria-hidden="true">${({"Picker":"🛒","Packer":"📦","Stocker":"🗄️","Inbound":"📥","Return":"↩️","Carbox":"🏷️","Dispatcher":"🧭"})[r]||"•"}</span>${r}</span></td><td><input type="number" min="0" step="0.1" inputmode="decimal" aria-label="${shift}: ${r} - Kebutuhan" data-need="${shift}|${r}" class="${manual?"manual":""}" value="${requirement(r,shift)}"></td><td class="existing-val">${fmtPeople(state.existing[r])}</td><td class="gap">${fmtPeople(freelance(r,shift))}</td></tr>`}).join("")}<tr class="total"><td>Total</td><td>${fmtPeople(totalNeed)}</td><td>${fmtPeople(totalExisting)}</td><td class="gap">${fmtPeople(totalGap)}</td></tr></tbody></table></div></article>`}
 function refreshSettingsValues() {
  const form = $("#settingsContent");
  for (const role of prodRoles) {
@@ -1078,7 +1094,7 @@ $("#restoreLongAuto").onclick=()=>{state.longProductivityManual={};settingsDirty
 function setPath(obj,path,value){const p=path.split(".");let cur=obj;for(let i=0;i<p.length-1;i++)cur=cur[p[i]];cur[p.at(-1)]=value}
 function emailHtml(){
  const e=state.export,s=e.shift;
- const shiftName=state.planningMode==="regular"?"Regular (1 Hari · 2 Shift)":s==="Regular"?"Regular · Hari 1":"Long Shift · Hari 2";
+ const shiftName=activePattern().label+" · "+planSchedule();
  const base="border:1px solid #111;padding:6px 10px;";
  const td=(value,extra="")=>"<td style=\""+base+extra+"\">"+value+"</td>";
  const totalExisting=roles.reduce((a,r)=>a+n(state.existing[r]),0);
@@ -1092,8 +1108,8 @@ function emailHtml(){
  out+="<tr>"+td("<b>"+esc(e.event.toUpperCase())+"</b>","background:#9fc5e8;")+"<td style=\""+base+"background:#9fc5e8;text-align:center\"><b>"+esc(e.location.toUpperCase())+"</b></td></tr>";
  out+="<tr>"+td("Target Periode")+td("<b>"+fmt(state.target)+"</b>","text-align:right;background:#fce4d6;")+"</tr>";
  out+="<tr>"+td("Target PO")+td(fmt(state.target),"text-align:right;")+"</tr>";
- out+="<tr>"+td("Target Shift")+td("2","text-align:right;")+"</tr>";
- out+="<tr>"+td("Target Output/Shift")+td(fmt(Math.ceil(state.target/2)),"text-align:right;")+"</tr></tbody></table>";
+ out+="<tr>"+td("Target Shift")+td(String(activePattern().shifts),"text-align:right;")+"</tr>";
+ out+="<tr>"+td("Target Output/Shift")+td(fmt(targetPerShift()),"text-align:right;")+"</tr></tbody></table>";
  out+="<p style=\"margin:0 0 6px\"><b><span style=\"background:#ffff00\">MPP "+esc(e.location.toUpperCase())+" "+shiftName+"</span></b></p>";
  out+="<table style=\"border-collapse:collapse;width:100%;margin:0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:11pt\"><thead><tr>";
  ["Role","Existing","MPP Event","GAP MPP"].forEach(label=>{out+="<th style=\""+base+"background:#ddebf7;text-align:center\">"+label+"</th>"});
@@ -1105,12 +1121,10 @@ function emailHtml(){
  return out;
 }
 function renderExport(){
- if(state.planningMode==="regular")state.export.shift="Regular";
+ state.export.shift=activePattern().team;
  const e=state.export,shift=e.shift,title=subject();
- $("#exportContent").innerHTML='<div class="export-fields">'+exportInput("Nama superior","superior",e.superior)+exportInput("Nama event","event",e.event)+exportInput("Bulan & tahun","month",e.month)+exportInput("Lokasi MWH","location",e.location)+'</div><div class="field-label">Tabel yang dipakai</div><div class="choice-row"><label><input type="radio" name="expShift" value="Regular" '+(shift==="Regular"?"checked":"")+' > Regular (1 Day Service)</label><label><input type="radio" name="expShift" value="Long" '+(shift==="Long"?"checked":"")+' > Long Shift (Next Day)</label></div><div class="export-actions"><button class="btn primary export-copy" id="copyBody" type="button">Salin isi email</button><div class="export-secondary"><button class="btn" id="copySubject" type="button">Salin judul email</button><button class="btn" id="downloadCsv" type="button">Unduh Excel / CSV</button></div></div><div class="export-preview-tabs" role="tablist" aria-label="Tampilan isi pengajuan"><button type="button" role="tab" aria-selected="true" aria-controls="previewEmail" id="previewTab">Preview</button><button type="button" role="tab" aria-selected="false" aria-controls="plainEmailTab" id="plainEmailTabButton">Teks email</button></div><div class="export-preview-panel" id="previewEmail" role="tabpanel" aria-labelledby="previewTab">'+emailHtml()+'</div><pre class="export-preview-panel plain-email-panel" id="plainEmailTab" role="tabpanel" aria-labelledby="plainEmailTabButton" hidden>'+esc(bodyText())+'</pre><p class="hint">Salin isi email lalu tempel di badan email. Tabel dan warna ikut terbawa bila aplikasi email mendukung format HTML.</p>';
- if(state.planningMode==="regular")$("#exportContent").querySelector('[name="expShift"][value="Long"]')?.closest("label")?.remove();
+ $("#exportContent").innerHTML='<div class="export-fields">'+exportInput("Nama superior","superior",e.superior)+exportInput("Nama event","event",e.event)+exportInput("Bulan & tahun","month",e.month)+exportInput("Lokasi MWH","location",e.location)+'</div><p class="hint">Tabel '+activePattern().label+' · '+planSchedule()+'</p><div class="export-actions"><button class="btn primary export-copy" id="copyBody" type="button">Salin isi email</button><div class="export-secondary"><button class="btn" id="copySubject" type="button">Salin judul email</button><button class="btn" id="downloadCsv" type="button">Unduh Excel / CSV</button></div></div><div class="export-preview-tabs" role="tablist" aria-label="Tampilan isi pengajuan"><button type="button" role="tab" aria-selected="true" aria-controls="previewEmail" id="previewTab">Preview</button><button type="button" role="tab" aria-selected="false" aria-controls="plainEmailTab" id="plainEmailTabButton">Teks email</button></div><div class="export-preview-panel" id="previewEmail" role="tabpanel" aria-labelledby="previewTab">'+emailHtml()+'</div><pre class="export-preview-panel plain-email-panel" id="plainEmailTab" role="tabpanel" aria-labelledby="plainEmailTabButton" hidden>'+esc(bodyText())+'</pre><p class="hint">Salin isi email lalu tempel di badan email. Tabel dan warna ikut terbawa bila aplikasi email mendukung format HTML.</p>';
  $("#exportContent").querySelectorAll("[data-export]").forEach(el=>el.addEventListener("change",()=>{state.export[el.dataset.export]=el.value;save();renderExport()}));
- $("#exportContent").querySelectorAll("[name=expShift]").forEach(el=>el.addEventListener("change",()=>{state.export.shift=el.value;save();renderExport()}));
  $("#previewTab").onclick=()=>{ $("#previewTab").setAttribute("aria-selected","true");$("#plainEmailTabButton").setAttribute("aria-selected","false");$("#previewEmail").hidden=false;$("#plainEmailTab").hidden=true;};
  $("#plainEmailTabButton").onclick=()=>{ $("#previewTab").setAttribute("aria-selected","false");$("#plainEmailTabButton").setAttribute("aria-selected","true");$("#previewEmail").hidden=true;$("#plainEmailTab").hidden=false;};
  $("#copyBody").onclick=copyRichEmail;
@@ -1118,7 +1132,7 @@ function renderExport(){
  $("#downloadCsv").onclick=downloadCsv;
 }
 function exportInput(label,key,val){return `<div class="field"><label for="ex-${key}">${label}</label><input id="ex-${key}" type="text" data-export="${key}" value="${esc(val)}"></div>`}
-function bodyText(){const e=state.export,s=e.shift;const lines=[`Dear ${e.superior||"[Nama superior]"},`,``,`Mohon Review dan Approvalnya untuk pengajuan MPP freelance untuk Event ${e.event} ${e.month} Multi Warehouse ${e.location} dengan rincian sebagai berikut:`,``,`TARGET`,`Event\t${e.event.toUpperCase()}\t${e.location.toUpperCase()}`,`Target Periode\t${fmt(state.target)}`,`Target PO\t${fmt(state.target)}`,`Target Shift\t2`,`Target Output/Shift\t${fmt(Math.ceil(state.target/2))}`,``,`MPP ${e.location.toUpperCase()} ${s==="Regular"?"Regular (1 Day Service)":"Long Shift (Next Day)"}`,`Role\\tMPP Existing\\tMPP Event\\tGAP MPP`];roles.forEach(r=>lines.push(`${r}\t${fmtPeople(state.existing[r])}\t${fmtPeople(requirement(r,s))}\t${fmt(freelance(r,s))}`));lines.push(`Total\t${fmtPeople(roles.reduce((a,r)=>a+n(state.existing[r]),0))}\t${fmtPeople(roles.reduce((a,r)=>a+requirement(r,s),0))}\t${fmtPeople(roles.reduce((a,r)=>a+freelance(r,s),0))}`,``,`Mohon review dan feedback atas pengajuan tersebut agar segera kami koordinasikan ke pihak terkait setelah mendapat approval.`,``,`Terima kasih`);return lines.join("\n")}
+function bodyText(){const e=state.export,s=e.shift;const lines=[`Dear ${e.superior||"[Nama superior]"},`,``,`Mohon Review dan Approvalnya untuk pengajuan MPP freelance untuk Event ${e.event} ${e.month} Multi Warehouse ${e.location} dengan rincian sebagai berikut:`,``,`TARGET`,`Event\t${e.event.toUpperCase()}\t${e.location.toUpperCase()}`,`Target Periode\t${fmt(state.target)}`,`Target PO\t${fmt(state.target)}`,`Target Shift\t${activePattern().shifts}`,`Target Output/Shift\t${fmt(targetPerShift())}`,``,`MPP ${e.location.toUpperCase()} ${activePattern().label} · ${planSchedule()}`,`Role\\tMPP Existing\\tMPP Event\\tGAP MPP`];roles.forEach(r=>lines.push(`${r}\t${fmtPeople(state.existing[r])}\t${fmtPeople(requirement(r,s))}\t${fmt(freelance(r,s))}`));lines.push(`Total\t${fmtPeople(roles.reduce((a,r)=>a+n(state.existing[r]),0))}\t${fmtPeople(roles.reduce((a,r)=>a+requirement(r,s),0))}\t${fmtPeople(roles.reduce((a,r)=>a+freelance(r,s),0))}`,``,`Mohon review dan feedback atas pengajuan tersebut agar segera kami koordinasikan ke pihak terkait setelah mendapat approval.`,``,`Terima kasih`);return lines.join("\n")}
 function subject(){const e=state.export;return `<Mohon Konfirmasi> Pengajuan Pemenuhan MPP Freelance ${e.event} ${e.month} MWH ${e.location}`}
 async function copyRichEmail(){
  const rich= emailHtml(),plain=bodyText();
@@ -1134,7 +1148,7 @@ function downloadCsv(){const s=state.export.shift;const rows=[["Role","MPP Exist
 let toastTimer=null;function toast(msg,action=null){const t=$("#toast"),message=$("#toastMessage"),button=$("#toastAction");message.textContent=msg;button.hidden=!action;if(action){button.textContent=action.label;button.onclick=()=>{clearTimeout(toastTimer);t.classList.remove("show");action.run()}}else button.onclick=null;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),action?6000:2600)}
 function open(id){$("#"+id).classList.add("open");document.body.style.overflow="hidden"}function close(id){if(id==="settingsBackdrop"&&settingsDirty){open("settingsConfirmBackdrop");return}$("#"+id).classList.remove("open");if(!document.querySelector(".backdrop.open"))document.body.style.overflow=""}
 $("#keepEditingSettings").onclick=()=>close("settingsConfirmBackdrop");$("#discardSettings").onclick=()=>{if(settingsSnapshot)state=settingsSnapshot;settingsDirty=false;settingsSnapshot=null;close("settingsConfirmBackdrop");close("settingsBackdrop");render()};$("#saveAndCloseSettings").onclick=()=>{$("#saveSettings").click();close("settingsConfirmBackdrop");close("settingsBackdrop")};
-$("#targetPO").addEventListener("input",e=>{state.target=clamp(e.target.value);save();render()});$("#tables").addEventListener("change",e=>{const el=e.target.closest("[data-need]");if(!el)return;const [shift,role]=el.dataset.need.split("|");state.manual[shift][role]=clamp(el.value);save();render()});$("#resetManual").onclick=()=>{const previous=structuredClone(state.manual);state.manual={Regular:{},Long:{}};save();render();toast("Ubahan manual direset",{label:"Urungkan",run:()=>{state.manual=previous;save();render();toast("Reset dibatalkan")}})};$("#openSettings").onclick=()=>{settingsSnapshot=structuredClone(state);settingsDirty=false;renderSettings();open("settingsBackdrop")};$("#openExport").onclick=()=>{renderExport();open("exportBackdrop")};$("#createRequest").onclick=()=>{renderExport();open("exportBackdrop")};$("#tables").addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.info)infoOpen[d.dataset.info]=d.open},true);document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>close(b.dataset.close)));document.querySelectorAll(".backdrop").forEach(b=>b.addEventListener("click",e=>{if(e.target===b)close(b.id)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".backdrop.open").forEach(x=>close(x.id))});
+$("#targetPO").addEventListener("input",e=>{state.target=clamp(e.target.value);save();render()});$("#tables").addEventListener("change",e=>{const el=e.target.closest("[data-need]");if(!el)return;const [shift,role]=el.dataset.need.split("|");state.manual[shift][role]=clamp(el.value);save();render()});$("#resetManual").onclick=()=>{const previous=structuredClone(state.manual);state.manual={Regular:{},Long:{}};save();render();toast("Ubahan manual direset",{label:"Urungkan",run:()=>{state.manual=previous;save();render();toast("Reset dibatalkan")}})};$("#openSettings").onclick=()=>{settingsSnapshot=structuredClone(state);settingsDirty=false;renderSettings();open("settingsBackdrop")};$("#openExport").onclick=()=>{renderExport();open("exportBackdrop")};$("#toolbarRequest").onclick=()=>{if($("#eventView").hidden){renderWhatsApp();open("waBackdrop")}else{renderExport();open("exportBackdrop")}};$("#createRequest").onclick=()=>{renderExport();open("exportBackdrop")};$("#tables").addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.info)infoOpen[d.dataset.info]=d.open},true);document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>close(b.dataset.close)));document.querySelectorAll(".backdrop").forEach(b=>b.addEventListener("click",e=>{if(e.target===b)close(b.id)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".backdrop.open").forEach(x=>close(x.id))});
 $("#menuEvent").onclick=()=>setMenu("event");$("#menuOvertime").onclick=()=>setMenu("overtime");setMenu("event");
 render();
 })();
