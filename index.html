@@ -769,6 +769,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 .preview th,.preview td,.wa-table th,.wa-table td{overflow-wrap:anywhere;word-break:normal}
 .topline .brand-mark{flex:none;background:linear-gradient(145deg,#2374df,#113b86);border-radius:.875rem}
 .topline .brand-name{margin:0;font-size:clamp(1rem,2vw,1.3rem);letter-spacing:-.035em}
+.team-basis{margin-top:.5rem;font-size:.8125rem}.team-basis summary{cursor:pointer;min-height:44px;align-content:center}.team-basis p{margin:0 0 .5rem;line-height:1.5}
 </style>
 </head>
 <body>
@@ -792,11 +793,11 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
     <section class="panel target-panel" aria-label="Target PO">
       <div class="field target-field"><label for="targetPO">Total Target PO</label><input id="targetPO" type="number" min="0" step="1" inputmode="numeric" value="24163"><small class="field-hint" id="targetHint" role="status" hidden>Isi target PO untuk melihat kebutuhan MPP.</small></div>
       <section id="planningChoice" class="planning-choice" aria-label="Pola penyelesaian PO"></section>
-      <section id="decisionSummary" class="decision-summary" aria-label="Ringkasan kebutuhan tenaga kerja"></section>
+
       <button id="resetManual" class="btn" type="button">Reset ubahan manual</button>
       <section id="moduleSummary" class="module-summary" aria-label="Kebutuhan modul" hidden></section>
     </section>
-    <section id="summary" class="summary" aria-label="Ringkasan kebutuhan"></section>
+
     <div class="action-strip"><button id="createRequest" class="btn primary" type="button">📨 Buat pengajuan</button><span>Rincian kebutuhan bisa langsung disiapkan untuk email.</span></div>
     <section id="tables" class="tables" aria-label="Kebutuhan tenaga kerja"></section>
     <div class="help"><span class="help-icon" aria-hidden="true">ℹ️</span><div class="help-content"><b class="help-title">Cara baca halaman ini</b><div class="help-grid"><div class="help-item"><i class="input-swatch" aria-hidden="true"></i><span><b>Target PO</b><small>Isi angka di kotak oranye.</small></span></div><div class="help-item"><span class="auto-swatch" aria-hidden="true">↻</span><span><b>Kebutuhan</b><small>Terhitung otomatis, bisa diedit.</small></span></div><div class="help-item"><i class="legend-swatch" aria-hidden="true"></i><span><b>Ubah manual</b><small>Kotak kuning menandai nilai yang diedit.</small></span></div><div class="help-item"><span class="formula-swatch" aria-hidden="true">−</span><span><b>Freelance</b><small>Kebutuhan dikurangi MPP Existing. Atur Existing di Pengaturan.</small></span></div></div></div></div>
@@ -830,17 +831,23 @@ function roleProd(role,shift){return shift==="Regular"?n(state.productivity[role
 function moduleCapacityPerShift(shift){return n(state.moduleTeam.Picker)*roleProd("Picker",shift)}
 function modulesForShift(shift){const shiftTarget=Math.ceil(n(state.target)/2),pickerCapacity=roleProd("Picker",shift)*n(state.moduleTeam.Picker);return pickerCapacity>0?roundedNeed(shiftTarget/pickerCapacity):0}
 function modulesPerDay(shift){if(state.planningMode==="regular")return shift==="Regular"?modulesForShift("Regular")*2:0;return modulesForShift(shift)}
-function renderModuleSummary(targetShift){
- const regularModules=modulesForShift("Regular"),longModules=modulesForShift("Long");
- const pickerPer=n(state.moduleTeam.Picker),packerPer=n(state.moduleTeam.Packer);
- const shiftCard=(name,day,shift,modules,accent,label)=>`<article class="module-shift-card ${accent}"><div class="module-shift-top"><span class="module-shift-icon">${shift==="Regular"?"☀️":"🌙"}</span><div><b>${name}</b><small>${day}</small></div><span class="module-shift-label">${label}</span></div><div class="module-count"><strong>${fmt(modules)}</strong><span>modul / shift</span></div><div class="module-staff"><span>Picker <b>${fmtPeople(modules*pickerPer)}</b></span><span>Packer <b>${fmtPeople(modules*packerPer)}</b></span></div><div class="module-day">${fmt(modulesPerDay(shift))} modul per hari</div></article>`;
- const rawPicker=roleProd("Picker","Regular")>0?targetShift/roleProd("Picker","Regular"):0;
- const tableNote=state.calculationMode==="module"?"Tabel kebutuhan di bawah sudah mengikuti jumlah modul.":"Untuk menerapkan angka ini ke tabel kebutuhan, pilih mode Rekomendasi jumlah modul di Pengaturan.";
- const isRegular=state.planningMode==="regular";
- const cards=isRegular?shiftCard("Reguler","Operasional harian","Regular",regularModules,"regular","2 SHIFT / HARI"):shiftCard("Regular","Hari pertama","Regular",regularModules,"regular","HARI 1")+shiftCard("Long Shift","Hari kedua","Long",longModules,"long","HARI 2");
- const title=isRegular?"REKOMENDASI OPERASIONAL REGULER":"REKOMENDASI TIM EVENT";
- const targetLabel=isRegular?"Target per shift":"Target per hari";
- return `<div class="module-summary-head"><div><span class="module-eyebrow">${title}</span><b>${fmt(state.target)} PO</b></div><div class="module-target-shift"><span>${targetLabel}</span><strong>${fmt(targetShift)} PO</strong></div></div><div class="module-shifts ${isRegular?"one-plan":""}">${cards}</div><div class="module-formula"><span class="module-formula-icon">i</span><span><b>Dasar hitung:</b> ${fmt(targetShift)} PO ÷ produktivitas Picker ${fmtPeople(roleProd("Picker","Regular"))} = ${fmtPeople(rawPicker)} Picker; modul mengikuti komposisi satu tim. ${isRegular?"Target dibagi rata ke 2 shift Regular dalam 1 hari. ":"PO dibagi ke 2 hari: Regular hari pertama dan Long Shift hari kedua. "}${tableNote}</span></div>`;
+function renderModuleSummary(targetShift, regularGap, longGap) {
+ const daily = state.planningMode === "regular";
+ const period = daily ? "shift" : "hari";
+ function card(shift, label, gap) {
+   const regular = shift === "Regular";
+   const modules = modulesForShift(shift);
+   return `<article class="module-shift-card ${regular ? "regular" : "long"}">
+     <div class="module-shift-top"><b>${regular ? "Regular" : "Long Shift"}</b><span class="module-shift-label">${label}</span></div>
+     <div class="module-count"><strong>${fmt(modules)}</strong><span>modul per shift</span></div>
+     <div class="module-staff"><span>Picker <b>${fmtPeople(modules*n(state.moduleTeam.Picker))}</b></span><span>Packer <b>${fmtPeople(modules*n(state.moduleTeam.Packer))}</b></span></div>
+     <div class="module-day"><b>${gap > 0 ? "Tambahan " + fmtPeople(gap) + " orang" : "Tim existing cukup"}</b></div>
+   </article>`;
+ }
+ const cards = daily ? card("Regular","Tiap shift",regularGap) : card("Regular","Hari 1",regularGap) + card("Long","Hari 2",longGap);
+ return `<div class="module-summary-head"><b>Rekomendasi tim</b><div class="module-target-shift"><span>Target per ${period}</span><strong>${fmt(targetShift)} PO</strong></div></div>
+   <div class="module-shifts ${daily ? "one-plan" : ""}">${cards}</div>
+   <details class="team-basis"><summary>Dasar hitung</summary><p>Rekomendasi modul memakai target PO dan produktivitas Picker. Tambahan orang dihitung dari kekurangan tiap posisi di tabel, termasuk perubahan manual. Tabel memakai metode ${state.calculationMode === "module" ? "komposisi modul" : "produktivitas per posisi"}.</p></details>`;
 }
 function calculated(role,shift){const shiftTarget=Math.ceil(n(state.target)/2);if(state.calculationMode==="module"){const modules=modulesForShift(shift);if(role==="Inbound"||role==="Return"){const inboundRaw=modules*n(state.moduleTeam.Inbound),returnRaw=modules*n(state.moduleTeam.Return),returnWhole=Math.floor(returnRaw+1e-9);return role==="Return"?returnWhole:inboundRaw+(returnRaw-returnWhole)}return modules*n(state.moduleTeam[role])}if(prodRoles.includes(role)){const p=shift==="Regular"?n(state.productivity[role]):longProd(role);if(!p)return 0;return roundedNeed(shiftTarget/p)}return n(state.fixed[shift][role])}
 function requirement(role,shift){return Object.prototype.hasOwnProperty.call(state.manual[shift],role)?n(state.manual[shift][role]):calculated(role,shift)}
@@ -1007,13 +1014,10 @@ function setMenu(view){
 }
 function render(){
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=Math.ceil(n(state.target)/2);
- const regularGap=sum("Regular"),longGap=sum("Long"),hasTarget=n(state.target)>0;
- const note=value=>!hasTarget?"Masukkan target PO untuk melihat kebutuhan.":value>0?"Butuh tambahan "+fmtPeople(value)+" porsi orang":"Tim existing cukup";
- $("#summary").innerHTML=state.planningMode==="regular"?`<div class="metric"><div class="metric-value">${fmt(targetShift)}</div><div class="metric-label">Target PO / shift · 2 shift/hari</div></div><div class="metric green"><div class="metric-value">${fmt(regularGap)}</div><div class="metric-label">Tambahan MPP Regular / shift</div><div class="metric-note">${note(regularGap)}</div></div><div class="metric schedule"><div class="metric-value">1 hari</div><div class="metric-label">Pola kerja · 2 shift Regular</div><div class="metric-note">Satu tim per shift</div></div>`:`<div class="metric"><div class="metric-value">${fmt(targetShift)}</div><div class="metric-label">Target PO / hari · 2 hari</div></div><div class="metric green"><div class="metric-value">${fmt(regularGap)}</div><div class="metric-label">Tambahan MPP Regular · Hari 1</div><div class="metric-note">${note(regularGap)}</div></div><div class="metric green"><div class="metric-value">${fmt(longGap)}</div><div class="metric-label">Tambahan MPP Long Shift · Hari 2</div><div class="metric-note">${note(longGap)}</div></div>`;
+ const regularGap=sum("Regular"),longGap=sum("Long");
  $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><div class="planning-options"><button type="button" class="planning-option ${state.planningMode==="regular"?"active":""}" data-plan="regular" aria-pressed="${state.planningMode==="regular"}"><b>Reguler</b><small>1 hari · 2 shift</small></button><button type="button" class="planning-option ${state.planningMode==="event"?"active":""}" data-plan="event" aria-pressed="${state.planningMode==="event"}"><b>Event</b><small>Double Date, Payday</small></button></div>`;
- $("#decisionSummary").innerHTML=state.planningMode==="regular"?`<div class="decision-summary-head"><b>Tambahan MPP dibutuhkan</b><span>per shift</span></div><div class="decision-summary-grid single"><article class="decision-card regular"><span>Reguler · tiap shift</span><strong>${fmtPeople(regularGap)} <small>orang</small></strong><em>${regularGap>0?"Perlu tambahan":"Tim existing cukup"}</em></article></div><p>MPP yang sama dibutuhkan untuk masing-masing dari 2 shift. Gap dihitung per posisi.</p>`:`<div class="decision-summary-head"><b>Tambahan MPP dibutuhkan</b><span>per hari</span></div><div class="decision-summary-grid"><article class="decision-card regular"><span>Hari 1 · Regular</span><strong>${fmtPeople(regularGap)} <small>orang</small></strong><em>${regularGap>0?"Perlu tambahan":"Tim existing cukup"}</em></article><article class="decision-card long"><span>Hari 2 · Long Shift</span><strong>${fmtPeople(longGap)} <small>orang</small></strong><em>${longGap>0?"Perlu tambahan":"Tim existing cukup"}</em></article></div><p>Gap dihitung per posisi agar surplus role lain tidak menutup kekurangan posisi.</p>`;
  $("#planningChoice").querySelectorAll("[data-plan]").forEach(btn=>btn.addEventListener("click",()=>{state.planningMode=btn.dataset.plan;save();render()}))
- const moduleSummary=$("#moduleSummary");moduleSummary.hidden=n(state.target)<=0;moduleSummary.innerHTML=renderModuleSummary(targetShift)
+ const moduleSummary=$("#moduleSummary");moduleSummary.hidden=n(state.target)<=0;moduleSummary.innerHTML=renderModuleSummary(targetShift,regularGap,longGap)
  const targetInput=$("#targetPO");
  if(document.activeElement!==targetInput)targetInput.value=state.target;
  $("#targetHint").hidden=!(targetInput.value===""||n(targetInput.value)===0);
