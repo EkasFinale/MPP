@@ -797,7 +797,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 .compare-card :is(th,td){white-space:normal;overflow-wrap:anywhere;text-align:center;padding:.625rem .25rem;font-size:.8125rem}
 .compare-card tr>:first-child{text-align:left}.compare-card td strong,.compare-card td small{display:block}
 .compare-card td strong{font-size:1.125rem}.compare-card td small{font-size:.75rem;color:var(--muted)}
-.compare-card tfoot{background:var(--surface)}.planning-option[aria-pressed=true] b:before{content:"✓ "}
+.compare-card tfoot{background:var(--surface)}
 .comparison-title,.cmp-heading h2{margin:0;font-size:1.05rem}
 .pattern-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));gap:.5rem;margin-top:.75rem}
 .pattern-stat{padding:.8rem;border-radius:.75rem;background:var(--green-soft);color:var(--green)}
@@ -860,7 +860,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 #planningChoice .planning-option[aria-pressed=true]{color:var(--ink);background:var(--surface);border-color:var(--line);box-shadow:0 1px 3px rgba(18,37,66,.09)}
 #planningChoice .planning-option b::before{content:none}
 #planningChoice .planning-option b{display:flex;align-items:center;justify-content:space-between;gap:.25rem}
-#planningChoice .planning-option[aria-pressed=true] b::after{content:"✓";font-size:.75rem;color:var(--blue)}
+
 #planningChoice .planning-option:focus-visible,#resetManual:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .target-panel #resetManual{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted);font-weight:600}
 .help .input-swatch{background:var(--surface-2);border-color:var(--line)}
@@ -946,6 +946,40 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
  .dialog :is(.wa-section-title,.wa-preview h3,.wa-summary-item b,.wa-reason-box b,.wa-tag,#waMessagePreview){color:var(--ink);background:var(--surface-2)}
  #previewEmail{color-scheme:light;background:white;color:#111}
 }
+#simulation .work-inputs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1rem;margin:1rem 0}
+.po-entry,.time-entry{min-width:0;padding:1rem;border-radius:1rem}
+.po-entry{background:#fff4de;color:#543507}.time-entry{background:#eaf3ff;color:#183b65}
+#simulation .work-inputs :is(label,h3),#simulation .compact-value,#simulation .ot-segments legend{font-size:.9375rem;font-weight:650;line-height:1.4;margin:0}
+.po-entry label{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.po-entry label small{font-size:.75rem;background:#ffe2a1;color:#634009;border-radius:1rem;padding:.2rem .55rem}
+#simulation .po-entry #simPO{margin-top:.75rem;background:#fffaf0!important;border:1px solid #bd9452!important;color:#442d09!important;font-size:2rem!important;line-height:1.3;min-height:4rem;font-weight:750}
+.time-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.5rem 0}
+.time-part label{display:block;margin-bottom:.25rem!important}
+.time-step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:1px solid #96abc4;border-radius:.75rem;overflow:hidden;background:white;color:#163450}
+.time-step :is(button,input){min-width:0;border:0;background:none;color:inherit;text-align:center;padding:0}
+.time-step button{min-height:44px;font-size:1.25rem}.time-step input{width:100%;font-size:1.1rem;font-weight:700}
+.time-step :is(button,input):focus-visible{outline-offset:-3px!important}
+.time-chips{display:flex;gap:.25rem;flex-wrap:wrap}.time-chips button{border:1px solid #aac1da;background:white;color:#204b76;border-radius:1rem;padding:.35rem .65rem;min-height:44px;font-size:.8125rem}
+.time-chips button[aria-pressed=true]{background:#155eb0;color:white}
+#timeReceipt{margin:.5rem 0 0;font-size:.875rem;font-weight:600}
+.ot-team{margin-top:1rem;background:var(--surface-2);border-radius:1rem;padding:.8rem 1rem}
+.ot-team summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;cursor:pointer}
+.ot-team summary::-webkit-details-marker{display:none}.ot-team summary small,.ot-segments small{display:block;color:var(--muted);font-size:.8125rem}
+.edit-team{color:var(--ink);font-size:.9rem;font-weight:650}.edit-team:after{content:"Ubah"}.ot-team[open] .edit-team:after{content:"Tutup"}
+.ot-team-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0 .25rem}
+.ot-segments{min-width:0;border:0;margin:0;padding:0}.ot-segments>div{display:flex;gap:.25rem;margin:.375rem 0}.ot-segments label{position:relative;flex:1;cursor:pointer;min-width:0}
+.ot-segments input{position:absolute;opacity:0;width:1px;height:1px}.ot-segments span{display:grid;place-content:center;text-align:center;background:var(--surface);color:var(--ink);min-height:44px;padding:.25rem;border:1px solid var(--line);border-radius:.65rem;font-size:.875rem}
+.ot-segments input:checked+span{background:#165eb0;color:white;border-color:#165eb0}
+.ot-segments input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.ot-team-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;max-width:25rem}.ot-team-row[hidden]{display:none}
+.ot-team-body h4,.overtime-result-card h4{margin:0 0 .5rem}
+.compact-value{min-width:0}.compact-value>span{display:grid;padding:.3rem .5rem;background:var(--surface);border:1px solid var(--line);border-radius:.65rem}
+.compact-value small{font-size:.75rem;color:var(--muted);font-weight:500}
+.compact-value input{min-height:44px;width:100%;border:0;background:transparent;color:var(--ink);font-size:1rem}
+.compact-value input.manual{background:#ffe694;color:#493700}
+#resetRates{border:0;background:transparent;color:var(--ink);text-decoration:underline;min-height:44px;padding:0;font-size:.875rem}#resetRates:disabled{color:var(--muted);text-decoration:none}
+@media(max-width:700px){#simulation .work-inputs,.ot-team-body{grid-template-columns:minmax(0,1fr)}.po-entry,.time-entry,.ot-team{padding:.75rem}.time-step{grid-template-columns:44px minmax(1.25rem,1fr) 44px}.overtime-result-grid{grid-template-columns:1fr}.time-chips button{padding:.25rem .5rem}}
+@media(prefers-color-scheme:dark){.po-entry{background:#3b3021;color:#ffdda2}.time-entry{background:#192e47;color:#daeaff}}
 </style>
 </head>
 <body>
@@ -1043,81 +1077,91 @@ function requirement(role,shift,plan=activePattern()){
 function freelance(role,shift,plan=activePattern()){return Math.max(0,requirement(role,shift,plan)-n(state.existing[role]))}
 function durationLabel(hours){if(hours===null||!Number.isFinite(hours))return "Tidak dapat dihitung";const minutes=Math.max(0,Math.ceil(hours*60-1e-9));if(minutes===0)return "0 menit";const h=Math.floor(minutes/60),m=minutes%60;return (h?h+" jam":"")+(h&&m?" ":"")+(m?m+" menit":"")}
 function renderSimulation(){
- const sim=state.simulation||{};
- const selected=(value,current)=>value===current?" checked":"";
- const totalMinutes=Math.max(0,Math.round(n(sim.timeTotalMinutes)));
- const timeValue=String(Math.floor(totalMinutes/60)).padStart(2,"0")+":"+String(totalMinutes%60).padStart(2,"0");
- const resultRows=overtimeRows();
- let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2></div><div class="simulation-head-actions"><button id="openOvertimeRequest" class="btn primary" type="button">Kirim via WhatsApp</button><button id="resetSimulation" class="btn" type="button">Reset simulasi</button></div></div>';
- out+='<div class="ot-primary-fields">';
- out+='<div class="field"><label for="simPO">Jumlah PO tersisa</label><input id="simPO" data-sim="po" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.po)+'"></div>';
- out+='<div class="field"><label for="simDuration">Waktu kerja bersih tersisa</label><input id="simDuration" data-sim="duration" type="text" inputmode="text" autocomplete="off" placeholder="02:30" value="'+timeValue+'"><small class="input-hint">Isi jam:menit, misalnya 02:30 untuk 2 jam 30 menit.</small></div>';
- out+='</div>';
- out+='<section class="overtime-results" aria-labelledby="overtimeResultsTitle"><div class="overtime-results-head"><div><h3 id="overtimeResultsTitle">Kebutuhan tim dan estimasi lembur</h3></div></div><div class="overtime-result-grid">';
- resultRows.forEach(row=>{
-  const extraText=row.extra===null?"Belum dapat dihitung":row.extra>0?"+"+fmt(row.extra)+" orang":"Cukup";
-  const otText=row.overtime===null?"Belum dapat dihitung":durationLabel(row.overtime);
-  out+='<article class="overtime-result-card"><div class="overtime-role">'+row.role+'</div><div class="overtime-needed"><span>Orang dibutuhkan</span><strong>'+(row.needed===null?"—":fmt(row.needed))+'</strong></div><div class="overtime-result-meta"><div><label for="available'+row.role+'">Orang tersedia</label><input id="available'+row.role+'" aria-label="'+row.role+' tersedia" data-available="'+row.role+'" type="number" min="0" step="1" inputmode="numeric" value="'+row.people+'"></div><div><span>Tambahan orang</span><b data-extra class="'+(row.extra===null?"":row.extra>0?"sim-warn":"sim-good")+'">'+extraText+'</b></div><div><span>Estimasi lembur</span><b data-overtime class="'+(row.overtime===null?"":row.overtime>0?"sim-warn":"sim-good")+'">'+otText+'</b></div></div></article>';
- });
- out+='</div></section>';
- out+='<section class="overtime-inputs" aria-labelledby="overtimeInputsTitle"><div class="overtime-inputs-head"><h3 id="overtimeInputsTitle">Tim dan produktivitas</h3></div><div class="simulation-controls">';
- out+='<fieldset class="segmented-field"><legend>Shift produktivitas</legend><div class="segmented-control">'+[['Regular','Regular'],['Long','Long Shift']].map(x=>'<label><input type="radio" name="simShift" data-sim="shift" value="'+x[0]+'"'+selected(x[0],sim.shift)+'><span>'+x[1]+'</span></label>').join('')+'</div></fieldset>';
- out+='<fieldset class="segmented-field"><legend>Sumber jumlah orang</legend><div class="segmented-control staffing-segments">'+[['existing','MPP Existing'],['event','MPP event'],['manual','Isi sendiri']].map(x=>'<label><input type="radio" name="simStaffing" data-sim="staffing" value="'+x[0]+'"'+selected(x[0],sim.staffing)+'><span>'+x[1]+'</span></label>').join('')+'</div></fieldset>';
- out+='<div class="sim-productivity-grid"><div class="sim-available-heading"><b>Produktivitas per orang</b><span>Nilai awal mengikuti Pengaturan; bisa diedit.</span></div>';
- ['Picker','Packer'].forEach(role=>{
-  const overrides=sim.productivityManual?.[sim.shift||"Regular"]||{},manual=Object.hasOwn(overrides,role);
-  const productivity=manual?n(overrides[role]):sim.shift==="Long"?longProd(role):n(state.productivity[role]);
-  out+='<div class="field"><label for="simProd'+role+'">'+role+' (PO/orang/shift)</label><input id="simProd'+role+'" data-sim="productivity'+role+'" type="number" min="0" step="1" inputmode="numeric" class="'+(manual?"manual":"")+'" value="'+n(productivity)+'"></div>';
- });
- out+='</div><p class="sim-explanation"><b>Perkiraan lembur</b> menganggap laju kerja tetap sama. Waktu yang dihitung sudah bersih dari jeda.</p></div></section></div>';
- $("#simulation").innerHTML=out;
- $("#simulation").querySelectorAll("[data-available]").forEach(input=>{
-   input.addEventListener("input",()=>{
-     if(input.value==="" || !input.validity.valid) return;
-     if(sim.staffing!=="manual"){
-       sim.manual ||= {};
-       for(const row of resultRows) sim.manual[row.role]=row.people;
-     }
-     const role=input.dataset.available;
-     sim.manual[role]=input.valueAsNumber;
-     sim.staffing="manual";
-     $("#simulation input[name=simStaffing][value=manual]").checked=true;
-     const row=overtimeRows().find(item=>item.role===role);
-     const card=input.closest(".overtime-result-card");
-     const extra=card.querySelector("[data-extra]"), overtime=card.querySelector("[data-overtime]");
-     extra.textContent=row.extra===null?"Belum dapat dihitung":row.extra>0?"+"+fmt(row.extra)+" orang":"Cukup";
+ const sim=state.simulation;
+ const root=$("#simulation");
+ const expanded=root.querySelector("#teamEditor")?.open || false;
+ const roles=["Picker","Packer"];
+ const sourceNames={existing:"MPP Existing",event:"MPP event",manual:"Isi sendiri"};
+ const sourceHelp={existing:"Mengikuti jumlah orang di Pengaturan.",event:"Mengikuti kebutuhan tim pada pola Event.",manual:"Masukkan jumlah orang yang tersedia sekarang."};
+ const shiftNames={Regular:"Regular",Long:"Long Shift"};
+ const total=Math.round(n(sim.timeTotalMinutes));
+ function stepper(id,label,value){
+   return `<div class="time-part"><label for="${id}">${label}</label><div class="time-step"><button type="button" data-step="-1" data-field="${id}" aria-label="Kurangi satu ${label.toLowerCase()}">−</button><input id="${id}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-describedby="timeReceipt" value="${value}"><button type="button" data-step="1" data-field="${id}" aria-label="Tambah satu ${label.toLowerCase()}">+</button></div></div>`;
+ }
+ function segments(key,title,choices){
+   return `<fieldset class="ot-segments"><legend>${title}</legend><div>${Object.entries(choices).map(([value,label])=>`<label><input type="radio" name="ot-${key}" value="${value}" ${sim[key]===value?"checked":""}><span>${label}</span></label>`).join("")}</div><small id="hint-${key}"></small></fieldset>`;
+ }
+ const numeric=(id,label,unit)=>`<label class="compact-value">${label}<span><input id="${id}" type="number" min="0" step="1" inputmode="numeric" aria-label="${label} ${unit}"><small>${unit}</small></span></label>`;
+ root.innerHTML=`<div class="panel simulation-panel"><div class="simulation-head"><h2>Simulasi PO tersisa</h2><div class="simulation-head-actions"><button id="openOvertimeRequest" class="btn primary" type="button">Kirim via WhatsApp</button><button id="resetSimulation" class="btn" type="button">Reset simulasi</button></div></div>
+ <div class="work-inputs"><div class="po-entry"><label for="simPO">Jumlah PO tersisa <small>ISI DI SINI</small></label><input id="simPO" type="number" min="0" step="1" inputmode="numeric" value="${n(sim.po)}"></div>
+ <section class="time-entry"><h3>Waktu kerja bersih tersisa</h3><div class="time-parts">${stepper("otHours","Jam",Math.floor(total/60))}${stepper("otMinutes","Menit",total%60)}</div><div class="time-chips">${[[30,"30 menit"],[60,"1 jam"],[90,"90 menit"],[120,"2 jam"]].map(([m,label])=>`<button type="button" data-duration="${m}">${label}</button>`).join("")}</div><p id="timeReceipt" role="status"></p></section></div>
+ <section class="overtime-results"><h3>Kebutuhan tim dan estimasi lembur</h3><div class="overtime-result-grid">${roles.map(role=>`<article class="overtime-result-card" id="card${role}"><h4>${role}</h4><div class="overtime-needed"><span>Orang dibutuhkan</span><strong data-need-result></strong></div><div class="overtime-result-meta"><div><label for="available${role}">Orang tersedia</label><input id="available${role}" data-available="${role}" type="number" min="0" step="1" inputmode="numeric" aria-label="${role} tersedia"></div><div><span>Tambahan orang</span><b data-extra></b></div><div><span>Estimasi lembur</span><b data-ot></b></div></div></article>`).join("")}</div></section>
+ <details class="ot-team" id="teamEditor" ${expanded?"open":""}><summary><span><b>Tim dan produktivitas</b><small id="teamLine"></small></span><span class="edit-team"></span></summary><div class="ot-team-body">${segments("shift","Shift produktivitas",shiftNames)}${segments("staffing","Sumber jumlah orang",sourceNames)}
+ <div class="ot-team-row" id="manualPeople">${roles.map(role=>numeric("manual"+role,role+" tersedia","orang")).join("")}</div>
+ <section><h4>Produktivitas per orang</h4><div class="ot-team-row">${roles.map(role=>numeric("simProd"+role,role,"PO/orang/shift")).join("")}</div><button type="button" id="resetRates">Kembalikan ke default</button></section></div></details></div>`;
+ const hours=$("#otHours"),minutes=$("#otMinutes"),receipt=$("#timeReceipt");
+ const validInteger=field=>field.value!=="" && field.validity.valid && Number.isSafeInteger(Number(field.value)) && Number(field.value)>=0;
+ function display(field,value){if(document.activeElement!==field)field.value=value}
+ function refresh(){
+   const rows=overtimeRows();
+   for(const row of rows){
+     const card=$("#card"+row.role);
+     card.querySelector("[data-need-result]").textContent=row.needed===null?"—":fmt(row.needed);
+     display($("#available"+row.role),row.people);
+     display($("#manual"+row.role),row.people);
+     const rate=$("#simProd"+row.role);
+     display(rate,row.productivity);
+     rate.classList.toggle("manual",Object.hasOwn(sim.productivityManual?.[sim.shift] || {},row.role));
+     const extra=card.querySelector("[data-extra]"),ot=card.querySelector("[data-ot]");
+     extra.textContent=row.extra===null?"—":row.extra>0?"+"+fmt(row.extra)+" orang":"Cukup";
+     ot.textContent=row.overtime===null?"—":durationLabel(row.overtime);
      extra.className=row.extra===null?"":row.extra>0?"sim-warn":"sim-good";
-     overtime.textContent=row.overtime===null?"Belum dapat dihitung":durationLabel(row.overtime);
-     overtime.className=row.overtime===null?"":row.overtime>0?"sim-warn":"sim-good";
-     save();
-   });
-   input.addEventListener("blur",()=>{
-     const row=overtimeRows().find(item=>item.role===input.dataset.available);
-     input.value=row.people;
-   });
- });
- $("#openOvertimeRequest").addEventListener("click",()=>{renderWhatsApp();open("waBackdrop")});
- $("#resetSimulation").addEventListener("click",()=>{
-  const fresh=structuredClone(defaults.simulation);
-  fresh.timeTotalMinutes=Math.max(0,n(fresh.timeTotalMinutes??n(fresh.hours)*60));
-  fresh.hours=Number((fresh.timeTotalMinutes/60).toFixed(4));
-  fresh.minutes=fresh.timeTotalMinutes;
-  state.simulation=fresh;save();renderSimulation();toast("Simulasi dikembalikan ke nilai awal");
- });
- $("#simulation").querySelectorAll("[data-sim]").forEach(el=>el.addEventListener("change",()=>{
-  const key=el.dataset.sim;
-  if(key==="po")sim.po=clamp(el.value);
-  else if(key==="duration"){
-   const raw=String(el.value||"").trim().replace(",",".");
-   const hhmm=raw.match(/^(\d{1,3}):(\d{1,2})$/);
-   const total=hhmm?Math.max(0,Number(hhmm[1])*60+Math.min(59,Number(hhmm[2]))):Math.max(0,Math.round((Number(raw)||0)*60));
-   sim.timeTotalMinutes=total;sim.hours=Number((total/60).toFixed(4));sim.minutes=total;
-  }
-  else if(key==="productivityPicker"||key==="productivityPacker"){const role=key==="productivityPicker"?"Picker":"Packer";sim.productivityManual??={Regular:{},Long:{}};sim.productivityManual[sim.shift||"Regular"]??={};sim.productivityManual[sim.shift||"Regular"][role]=clamp(el.value);}
-  else if(key==="shift"){sim.shift=el.value;}
-  else if(key==="staffing"){sim.staffing=el.value;}
-  state.simulation=sim;save();renderSimulation();
- }));
+     ot.className=row.overtime===null?"":row.overtime>0?"sim-warn":"sim-good";
+   }
+   $("#teamLine").textContent=shiftNames[sim.shift]+" · "+sourceNames[sim.staffing]+" · "+rows.map(r=>r.role+" "+fmtPeople(r.productivity)).join(", ");
+   $("#manualPeople").hidden=sim.staffing!=="manual";
+   root.querySelector('[name="ot-staffing"][value="'+sim.staffing+'"]').checked=true;
+   $("#hint-staffing").textContent=sourceHelp[sim.staffing];
+   $("#hint-shift").textContent="Memakai jam efektif dan target produktivitas "+shiftNames[sim.shift]+".";
+   $("#resetRates").disabled=!roles.some(role=>Object.hasOwn(sim.productivityManual?.[sim.shift] || {},role));
+ }
+ function showTime(normalize){
+   const blank=hours.value===""&&minutes.value==="";
+   const valid=[hours,minutes].every(el=>el.value===""||(/^\d+$/.test(el.value)&&validInteger(el)));
+   const value=Number(hours.value)*60+Number(minutes.value);
+   if(!valid||!Number.isSafeInteger(value)){receipt.textContent="Isi jam dan menit dengan angka bulat positif atau nol.";return}
+   if(normalize&&!blank){hours.value=Math.floor(value/60);minutes.value=value%60}
+   receipt.textContent=blank?"Isi waktu yang tersisa, atau pilih durasi cepat.":"= "+durationLabel(value/60)+" ("+fmt(value)+" menit)";
+   root.querySelectorAll("[data-duration]").forEach(b=>b.setAttribute("aria-pressed",String(!blank&&Number(b.dataset.duration)===value)));
+   if(value!==sim.timeTotalMinutes){sim.timeTotalMinutes=value;sim.hours=Number((value/60).toFixed(4));sim.minutes=value;save();refresh()}
+ }
+ for(const field of [hours,minutes]){
+   field.oninput=()=>showTime(false);
+   field.onblur=()=>{if(hours.value!==""&&minutes.value!=="")showTime(true);else showTime(false)};
+   field.onkeydown=e=>{if(e.key==="Enter")showTime(true)};
+ }
+ root.querySelector(".time-parts").onfocusout=e=>{if(!e.currentTarget.contains(e.relatedTarget))showTime(true)};
+ root.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const el=$("#"+b.dataset.field);const amount=Math.max(0,Number(hours.value)*60+Number(minutes.value)+Number(b.dataset.step)*(el===hours?60:1));hours.value=Math.floor(amount/60);minutes.value=amount%60;showTime(true)});
+ root.querySelectorAll("[data-duration]").forEach(b=>b.onclick=()=>{hours.value=0;minutes.value=b.dataset.duration;showTime(true)});
+ $("#simPO").oninput=e=>{if(validInteger(e.target)){sim.po=Number(e.target.value);save();refresh()}};
+ $("#simPO").onblur=e=>e.target.value=sim.po;
+ for(const key of ["shift","staffing"])root.querySelectorAll('[name="ot-'+key+'"]').forEach(el=>el.onchange=()=>{sim[key]=el.value;save();refresh()});
+ for(const role of roles){
+   for(const field of [$("#available"+role),$("#manual"+role)]){
+     field.oninput=()=>{if(!validInteger(field))return;
+       sim.manual ||= {};
+       if(sim.staffing!=="manual")for(const r of overtimeRows())sim.manual[r.role]=r.people;
+       sim.staffing="manual";sim.manual[role]=Number(field.value);save();refresh()};
+     field.onblur=()=>field.value=overtimeRows().find(r=>r.role===role).people;
+   }
+   const rate=$("#simProd"+role);
+   rate.oninput=()=>{if(!validInteger(rate))return;sim.productivityManual??={};sim.productivityManual[sim.shift]??={};sim.productivityManual[sim.shift][role]=Number(rate.value);save();refresh()};
+   rate.onblur=()=>rate.value=overtimeRows().find(r=>r.role===role).productivity;
+ }
+ $("#resetRates").onclick=()=>{if(sim.productivityManual)delete sim.productivityManual[sim.shift];save();refresh()};
+ $("#openOvertimeRequest").onclick=()=>{renderWhatsApp();open("waBackdrop")};
+ $("#resetSimulation").onclick=()=>{const fresh=structuredClone(defaults.simulation);fresh.minutes=fresh.timeTotalMinutes;fresh.hours=Number((fresh.timeTotalMinutes/60).toFixed(4));state.simulation=fresh;save();renderSimulation();toast("Simulasi dikembalikan ke nilai awal")};
+ refresh();showTime(false);
 }
 function overtimeRows(){
  const sim=state.simulation||{},shift=sim.shift||"Regular",activeHours=Math.max(0,n(sim.timeTotalMinutes)/60),po=n(sim.po);
