@@ -798,6 +798,22 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 .compare-card tr>:first-child{text-align:left}.compare-card td strong,.compare-card td small{display:block}
 .compare-card td strong{font-size:1.125rem}.compare-card td small{font-size:.75rem;color:var(--muted)}
 .compare-card tfoot{background:var(--surface)}.planning-option[aria-pressed=true] b:before{content:"✓ "}
+.comparison-title,.cmp-heading h2{margin:0;font-size:1.05rem}
+.pattern-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));gap:.5rem;margin-top:.75rem}
+.pattern-stat{padding:.8rem;border-radius:.75rem;background:var(--green-soft);color:var(--green)}
+.pattern-stat.long{background:var(--purple-soft);color:var(--purple)}
+.pattern-stat h3{margin:0;color:var(--ink);font-size:.875rem}.pattern-stat div{margin:.4rem 0;font-size:.85rem;font-weight:650}
+.pattern-stat strong{font-size:2rem;line-height:1.1}.pattern-stat small,.cmp-heading small{color:var(--muted);font-size:.75rem}
+.cmp-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding-bottom:.75rem}
+.cmp-switch{display:flex;background:var(--surface-2);border-radius:.75rem;padding:.15rem}
+.cmp-switch button{background:transparent;color:var(--ink);border:0;border-radius:.6rem;padding:0 .8rem;min-height:44px;font:inherit;font-size:.82rem;font-weight:650}
+.cmp-switch button[aria-pressed=true]{background:var(--blue-dark);color:white}
+#tables .compare-card{border:1px solid var(--line)}
+.compare-card table thead th{background:var(--surface-2);color:var(--ink)}
+.compare-card table :is(td,th){line-height:1.35;padding:.65rem .5rem;border-bottom:1px solid var(--line)}
+.compare-card tbody td{font-size:1rem;font-weight:700;color:var(--ink)}
+.compare-card tbody td.cmp-zero{color:var(--muted);font-weight:400}
+@media(max-width:600px){.pattern-stats{grid-template-columns:1fr}.pattern-stat{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.2rem .5rem}.pattern-stat div{grid-column:2;grid-row:1/3;margin:0}.pattern-stat strong{font-size:1.65rem}.pattern-stat small{grid-column:1}.cmp-heading{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -1053,17 +1069,48 @@ function setMenu(view){
 function selectedPatterns(){
  return Object.keys(planningPatterns).filter(key=>key===state.planningMode || state.comparisonPlans?.includes(key));
 }
-function comparisonTable(keys){
- const plans=keys.map(key=>planningPatterns[key]);
- function cells(values){
-   return values.map(value=>`<td>${value}</td>`).join("");
- }
- function row(label,values){return `<tr><th scope="row">${label}</th>${cells(values)}</tr>`;}
- function counts(need,gap){return `<strong>${fmtPeople(gap)}</strong><small>${fmtPeople(need)} dibutuhkan</small>`;}
- const rows=roles.map(role=>row(role,plans.map(plan=>counts(requirement(role,plan.team,plan),freelance(role,plan.team,plan))))).join("");
- const totals=plans.map(plan=>counts(roles.reduce((a,r)=>a+requirement(r,plan.team,plan),0),roles.reduce((a,r)=>a+freelance(r,plan.team,plan),0)));
- return `<article class="card compare-card"><h2>Perbandingan per shift</h2><p>Angka tebal menunjukkan tambahan freelance.</p><table><thead><tr><th scope="col">Posisi</th>${plans.map(plan=>`<th scope="col">${plan.label}<br>${plan.shifts} shift</th>`).join("")}</tr></thead><tbody>${row("Target PO",plans.map(plan=>fmt(targetPerShift(plan))))}${row("Modul",plans.map(plan=>fmtPeople(modulesForShift(plan.team,plan))))}${rows}</tbody><tfoot>${row("Total tim",totals)}</tfoot></table></article>`;
+let comparisonMetric = "freelance";
+
+function comparisonSummary(keys) {
+ const cards = keys.map(key => {
+   const plan = planningPatterns[key];
+   const gap = roles.reduce((sum, role) => sum + freelance(role, plan.team, plan), 0);
+   return `<article class="pattern-stat ${plan.team === "Long" ? "long" : ""}">
+     <h3>${plan.label} · ${plan.shifts} shift</h3>
+     <div><strong>${fmtPeople(gap)}</strong> orang</div>
+     <small>${fmt(targetPerShift(plan))} PO · ${fmtPeople(modulesForShift(plan.team, plan))} modul</small>
+   </article>`;
+ }).join("");
+ return `<h2 class="comparison-title">Tambahan freelance per shift</h2><div class="pattern-stats">${cards}</div>`;
 }
+
+function comparisonTable(keys) {
+ const plans = keys.map(key => planningPatterns[key]);
+ const measure = comparisonMetric === "freelance" ? freelance : requirement;
+ const labels = { freelance: "Freelance", need: "Total kebutuhan" };
+ const heading = plans.map(p => `<th scope="col">${p.label}<br>${p.shifts} shift</th>`).join("");
+ const rows = roles.map(role => {
+   const cells = plans.map(p => {
+     const value = measure(role, p.team, p);
+     return `<td class="${value === 0 ? "cmp-zero" : ""}">${fmtPeople(value)}</td>`;
+   }).join("");
+   return `<tr><th scope="row">${role}</th>${cells}</tr>`;
+ }).join("");
+ const controls = Object.entries(labels).map(([key,label]) =>
+   `<button type="button" data-compare-metric="${key}" aria-pressed="${comparisonMetric === key}">${label}</button>`
+ ).join("");
+ return `<article class="card compare-card"><div class="cmp-heading"><h2>Rincian per posisi <small>/ shift</small></h2>
+   <div class="cmp-switch" role="group" aria-label="Angka yang ditampilkan">${controls}</div></div>
+   <table aria-label="${labels[comparisonMetric]} per posisi per shift"><thead><tr><th scope="col">Posisi</th>${heading}</tr></thead><tbody>${rows}</tbody></table></article>`;
+}
+
+$("#tables").addEventListener("click", event => {
+ const button = event.target.closest("[data-compare-metric]");
+ if (!button) return;
+ comparisonMetric = button.dataset.compareMetric;
+ $("#tables").innerHTML = comparisonTable(selectedPatterns());
+ $("#tables [aria-pressed=true]").focus({preventScroll:true});
+});
 function render(){
  const selected=selectedPatterns();
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=targetPerShift();
@@ -1075,7 +1122,7 @@ function render(){
  state.comparisonPlans=next;
  if(!next.includes(state.planningMode))state.planningMode=next[0];
  save();render();$("#planningChoice [data-plan='"+key+"']").focus({preventScroll:true})}))
- const moduleSummary=$("#moduleSummary");moduleSummary.hidden=n(state.target)<=0;moduleSummary.innerHTML=renderModuleSummary(targetShift,regularGap,longGap)
+ const moduleSummary=$("#moduleSummary");moduleSummary.hidden=n(state.target)<=0;moduleSummary.innerHTML=selected.length>1 ? comparisonSummary(selected) : renderModuleSummary(targetShift,regularGap,longGap);moduleSummary.setAttribute("aria-label",selected.length>1?"Perbandingan tim":"Kebutuhan modul")
  const targetInput=$("#targetPO");
  if(document.activeElement!==targetInput)targetInput.value=state.target;
  $("#targetHint").hidden=!(targetInput.value===""||n(targetInput.value)===0);
