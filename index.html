@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f7f6">
-<title>Kalkulator Freelance</title>
+<title>MPP Planner</title>
 <style>
 :root{--ink:#18231f;--muted:#66736d;--line:#dce5e0;--surface:#fff;--canvas:#f4f7f5;--green:#1d7045;--green-2:#e8f4eb;--green-3:#cbe5d2;--gold:#ffe36e;--gold-line:#b58a00;--shadow:0 14px 34px rgba(29,50,40,.08);--radius:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 *{box-sizing:border-box}body{margin:0;background:var(--canvas);font-size:15px;line-height:1.45}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #88c49c;outline-offset:2px}.app{max-width:1280px;margin:auto;padding:28px 26px 46px}.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-size:21px;font-weight:800}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);font-weight:700}.brand-name{font-weight:750}.action-row{display:flex;gap:9px}.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:10px 14px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px}.btn:hover{background:#f6faf7;border-color:#b9cbc1}.btn.primary{background:var(--green);border-color:var(--green);color:white}.btn.primary:hover{background:#165e39}.btn.ghost{background:transparent}.btn.small{padding:7px 10px;min-height:35px;font-size:13px}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:20px 0 20px}.hero h1{font-size:clamp(25px,3vw,36px);line-height:1.12;margin:0 0 8px;letter-spacing:-.035em}.hero p{color:var(--muted);margin:0;max-width:720px}.tag{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--green-3);background:var(--green-2);color:var(--green);font-size:12px;font-weight:700;border-radius:999px;padding:7px 11px;white-space:nowrap}.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.target-panel{padding:18px 20px;margin-bottom:14px;display:flex;align-items:end;gap:12px;flex-wrap:wrap}.field{display:grid;gap:6px}.field label,.field-label{font-size:12px;color:var(--muted);font-weight:700}.target-field{width:min(100%,300px)}input[type=number],input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);min-height:42px}input[type=number]{font-variant-numeric:tabular-nums}.target-field input{font-size:21px;font-weight:750;letter-spacing:.01em}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.metric{background:white;border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:86px}.metric.green{background:var(--green-2);border-color:var(--green-3)}.metric-value{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}.metric.green .metric-value{color:var(--green)}.metric-label{font-size:12px;color:var(--muted);margin-top:7px}.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{overflow:hidden}.card-head{padding:15px 16px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.card-head h2{font-size:15px;margin:0}.card-head span{font-size:11px;color:var(--muted)}.table-wrap{overflow:auto}.staff-table{width:100%;border-collapse:collapse;font-size:13px}.staff-table th{background:#edf3ef;color:#33433a;text-align:left;font-size:11px;letter-spacing:.02em;padding:9px 10px;white-space:nowrap}.staff-table td{padding:8px 10px;border-top:1px solid #e8eeea}.staff-table td:not(:first-child),.staff-table th:not(:first-child){text-align:center}.staff-table tr.total td{background:#edf3ef;font-weight:750;border-top:1px solid #d9e4dd}.existing-val{color:#44524a}.gap{background:var(--green-2);color:var(--green);font-weight:750}.staff-table input{width:76px;min-width:60px;padding:7px 6px;text-align:center;min-height:34px;border-radius:8px}.staff-table input.manual{background-color:var(--gold)!important;border:1px solid var(--gold-line)!important;box-shadow:inset 0 0 0 1px rgba(106,78,0,.16);color:#3e3200}.footnote{font-size:12px;color:var(--muted);margin:14px 2px 0}.help{display:flex;gap:8px;align-items:flex-start;margin-top:16px;padding:12px 14px;background:#eef4f0;border-radius:12px;color:#53645a;font-size:12px}.help b{color:var(--ink)}.legend-key{display:inline-flex;align-items:center;gap:5px;margin:4px 6px 0 2px;font-weight:700;color:#53645a}.legend-swatch{display:inline-block;width:16px;height:12px;border:1px solid var(--gold-line);border-radius:3px;background:var(--gold);vertical-align:middle}
@@ -767,7 +767,10 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 #simPO{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:none!important}
 .preview table,.wa-table{width:100%;min-width:0!important;table-layout:fixed}
 .preview th,.preview td,.wa-table th,.wa-table td{overflow-wrap:anywhere;word-break:normal}
-.topline .brand-mark{flex:none;background:linear-gradient(145deg,#2374df,#113b86);border-radius:.875rem}
+.topline .brand-mark{flex:none;background:linear-gradient(145deg,#83c8ff,#378fee 50%,#1464de);border-radius:22%}
+.topline .brand-mark svg{width:100%;height:100%}
+.topline .brand-name span{color:#1264d7}
+@media(prefers-color-scheme:dark){.topline .brand-name span{color:#80baff}}
 .topline .brand-name{margin:0;font-size:clamp(1rem,2vw,1.3rem);letter-spacing:-.035em}
 .team-basis{margin-top:.5rem;font-size:.8125rem}.team-basis summary{cursor:pointer;min-height:44px;align-content:center}.team-basis p{margin:0 0 .5rem;line-height:1.5}
 </style>
@@ -775,14 +778,14 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 <body>
 <div class="app">
   <header class="topline">
-    <div class="brand"><div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 48 48" fill="none" focusable="false">
-        <path d="M5 36V17l19-10 19 10v19" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="m12 22 12-6 12 6-12 6Z" fill="white"/>
-        <path d="M12 25.5 22.5 31v11L12 36.5Z" fill="#A8DBFF"/>
-        <path d="M36 25.5 25.5 31v11L36 36.5Z" fill="white"/>
-      </svg>
-    </div><div><h1 class="brand-name">MPP Planner</h1><div class="brand-tagline">Kalkulator Freelance</div></div></div>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">
+        <g fill="#f4f9ff"><circle cx="29" cy="48" r="5.5"/><rect x="21.7" y="56" width="14.6" height="16" rx="7.3"/>
+        <circle cx="50" cy="42" r="5.5"/><rect x="42.7" y="50" width="14.6" height="22" rx="7.3"/></g>
+        <g fill="#82edba"><circle cx="71" cy="35" r="5.5"/><rect x="63.7" y="43" width="14.6" height="29" rx="7.3"/></g>
+      </svg></div>
+      <h1 class="brand-name">MPP <span>Planner</span></h1>
+    </div>
     <div class="action-row"><button class="btn" id="openExport" type="button">📤 <span>Export</span></button><button class="btn" id="openSettings" type="button">⚙ <span>Pengaturan</span></button></div>
   </header>
   <nav class="planner-nav" aria-label="Menu perhitungan">
