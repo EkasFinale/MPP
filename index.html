@@ -791,6 +791,13 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
  #eventView .action-strip,#openOvertimeRequest{display:none}
 }
 @media(min-width:951px){#tables>.card:only-child{grid-column:1/-1}}
+.compare-card{grid-column:1/-1;padding:clamp(.5rem,2vw,1.25rem)}
+.compare-card h2{font-size:1.1rem;margin:0}.compare-card p{font-size:.8125rem;color:var(--muted)}
+.compare-card table{table-layout:fixed;width:100%;min-width:0;border-collapse:collapse}
+.compare-card :is(th,td){white-space:normal;overflow-wrap:anywhere;text-align:center;padding:.625rem .25rem;font-size:.8125rem}
+.compare-card tr>:first-child{text-align:left}.compare-card td strong,.compare-card td small{display:block}
+.compare-card td strong{font-size:1.125rem}.compare-card td small{font-size:.75rem;color:var(--muted)}
+.compare-card tfoot{background:var(--surface)}.planning-option[aria-pressed=true] b:before{content:"✓ "}
 </style>
 </head>
 <body>
@@ -836,10 +843,10 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 (()=>{
 const roles=["Picker","Packer","Stocker","Inbound","Return","Carbox","Dispatcher"];
 const prodRoles=["Picker","Packer","Carbox","Dispatcher"];
-const defaults={target:24163,threshold:.4,hoursRegular:9,hoursLong:12,breakMin:60,briefingMin:15,prayerMin:15,helloMin:30,calculationMode:"productivity",planningMode:"long",moduleTeam:{Picker:2,Packer:3,Stocker:1,Inbound:.5,Return:.5,Carbox:1,Dispatcher:1},existing:{Picker:6,Packer:9,Stocker:3,Inbound:2,Return:1,Carbox:3,Dispatcher:6},productivity:{Picker:1200,Packer:900,Carbox:2400,Dispatcher:1500},fixed:{Regular:{Stocker:3,Inbound:1.5,Return:1.5},Long:{Stocker:3,Inbound:1.5,Return:1.5}},manual:{Regular:{},Long:{}},longProductivityManual:{},simulation:{po:1000,hours:2,minutes:0,timeTotalMinutes:120,timeMode:"effective",nonproductiveMinutes:0,shift:"Regular",staffing:"existing",manual:{Picker:6,Packer:9,Checker:0},productivityManual:{Regular:{},Long:{}}},overtimeRequest:{superior:"",date:"",start:"",end:"",reason:""},export:{superior:"Mas Edis",event:"Double Date 12.12",month:"Desember 2026",location:"Bali",shift:"Long"}};
+const defaults={target:24163,threshold:.4,hoursRegular:9,hoursLong:12,breakMin:60,briefingMin:15,prayerMin:15,helloMin:30,calculationMode:"productivity",planningMode:"long",moduleTeam:{Picker:2,Packer:3,Stocker:1,Inbound:.5,Return:.5,Carbox:1,Dispatcher:1},existing:{Picker:6,Packer:9,Stocker:3,Inbound:2,Return:1,Carbox:3,Dispatcher:6},productivity:{Picker:1200,Packer:900,Carbox:2400,Dispatcher:1500},fixed:{Regular:{Stocker:3,Inbound:1.5,Return:1.5},Long:{Stocker:3,Inbound:1.5,Return:1.5}},manual:{Regular:{},Regular3:{},Long:{}},longProductivityManual:{},simulation:{po:1000,hours:2,minutes:0,timeTotalMinutes:120,timeMode:"effective",nonproductiveMinutes:0,shift:"Regular",staffing:"existing",manual:{Picker:6,Packer:9,Checker:0},productivityManual:{Regular:{},Long:{}}},overtimeRequest:{superior:"",date:"",start:"",end:"",reason:""},export:{superior:"Mas Edis",event:"Double Date 12.12",month:"Desember 2026",location:"Bali",shift:"Long"}};
 let state=load();let settingsDirty=false,settingsSnapshot=null;const infoOpen={Regular:false,Long:false};
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(){try{const v=JSON.parse(localStorage.getItem("freelance-dc-bali-v1"));if(!v)return structuredClone(defaults);const merged=merge(structuredClone(defaults),v);if(v.existing?.Inbound===undefined&&v.existing?.Return===undefined&&v.existing?.["Inbound&Return"]!==undefined){const total=n(v.existing["Inbound&Return"]);merged.existing.Inbound=total*2/3;merged.existing.Return=total/3}else if(n(v.existing?.Inbound)===1.5&&n(v.existing?.Return)===1.5){merged.existing.Inbound=2;merged.existing.Return=1}delete merged.existing["Inbound&Return"];delete merged.existing.Transporter;for(const s of ["Regular","Long"]){const old=v.fixed?.[s]?.["Inbound&Return"];if(v.fixed?.[s]?.Inbound===undefined&&v.fixed?.[s]?.Return===undefined&&old!==undefined){merged.fixed[s].Inbound=n(old)/2;merged.fixed[s].Return=n(old)/2}delete merged.fixed[s]["Inbound&Return"];delete merged.fixed[s].Transporter;if(v.manual?.[s]?.["Inbound&Return"]!==undefined&&v.manual?.[s]?.Inbound===undefined&&v.manual?.[s]?.Return===undefined){const oldNeed=n(v.manual[s]["Inbound&Return"]);merged.manual[s].Inbound=oldNeed/2;merged.manual[s].Return=oldNeed/2}delete merged.manual[s]["Inbound&Return"];delete merged.manual[s].Transporter}delete merged.moduleTeam.Transporter;const sim=merged.simulation||{};const total=Number.isFinite(Number(v.simulation?.timeTotalMinutes))?Math.max(0,n(v.simulation.timeTotalMinutes)):Math.max(0,n(v.simulation?.hours??defaults.simulation.hours)*60+n(v.simulation?.minutes??defaults.simulation.minutes));sim.timeTotalMinutes=total;sim.hours=Number((total/60).toFixed(4));sim.minutes=total;if(merged.planningMode==="event")merged.planningMode="long";return merged}catch{return structuredClone(defaults)}}
+function load(){try{const v=JSON.parse(localStorage.getItem("freelance-dc-bali-v1"));if(!v)return structuredClone(defaults);const merged=merge(structuredClone(defaults),v);if(v.existing?.Inbound===undefined&&v.existing?.Return===undefined&&v.existing?.["Inbound&Return"]!==undefined){const total=n(v.existing["Inbound&Return"]);merged.existing.Inbound=total*2/3;merged.existing.Return=total/3}else if(n(v.existing?.Inbound)===1.5&&n(v.existing?.Return)===1.5){merged.existing.Inbound=2;merged.existing.Return=1}delete merged.existing["Inbound&Return"];delete merged.existing.Transporter;for(const s of ["Regular","Long"]){const old=v.fixed?.[s]?.["Inbound&Return"];if(v.fixed?.[s]?.Inbound===undefined&&v.fixed?.[s]?.Return===undefined&&old!==undefined){merged.fixed[s].Inbound=n(old)/2;merged.fixed[s].Return=n(old)/2}delete merged.fixed[s]["Inbound&Return"];delete merged.fixed[s].Transporter;if(v.manual?.[s]?.["Inbound&Return"]!==undefined&&v.manual?.[s]?.Inbound===undefined&&v.manual?.[s]?.Return===undefined){const oldNeed=n(v.manual[s]["Inbound&Return"]);merged.manual[s].Inbound=oldNeed/2;merged.manual[s].Return=oldNeed/2}delete merged.manual[s]["Inbound&Return"];delete merged.manual[s].Transporter}delete merged.moduleTeam.Transporter;const sim=merged.simulation||{};const total=Number.isFinite(Number(v.simulation?.timeTotalMinutes))?Math.max(0,n(v.simulation.timeTotalMinutes)):Math.max(0,n(v.simulation?.hours??defaults.simulation.hours)*60+n(v.simulation?.minutes??defaults.simulation.minutes));sim.timeTotalMinutes=total;sim.hours=Number((total/60).toFixed(4));sim.minutes=total;if(!v.manual?.Regular3 && v.planningMode==="regular3"){merged.manual.Regular3=merged.manual.Regular;merged.manual.Regular={}}if(merged.planningMode==="event")merged.planningMode="long";return merged}catch{return structuredClone(defaults)}}
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k]))a[k]=merge(a[k]||{},b[k]);else a[k]=b[k]}return a}
 function save(){try{localStorage.setItem("freelance-dc-bali-v1",JSON.stringify(state))}catch{}}
 function n(v){const x=Number(v);return Number.isFinite(x)?x:0}function clamp(v,min=0){return Math.max(min,n(v))}
@@ -856,9 +863,9 @@ const planningPatterns = {
  long: { label: "Longshift", shifts: 2, team: "Long" }
 };
 function activePattern() { return planningPatterns[state.planningMode] || planningPatterns.long; }
-function targetPerShift() { return Math.ceil(n(state.target) / activePattern().shifts); }
+function targetPerShift(plan = activePattern()) { return Math.ceil(n(state.target) / plan.shifts); }
 function planSchedule() { return "1 hari · " + activePattern().shifts + " shift"; }
-function modulesForShift(shift){const shiftTarget=targetPerShift(),pickerCapacity=roleProd("Picker",shift)*n(state.moduleTeam.Picker);return pickerCapacity>0?roundedNeed(shiftTarget/pickerCapacity):0}
+function modulesForShift(shift,plan=activePattern()){const shiftTarget=targetPerShift(plan),pickerCapacity=roleProd("Picker",shift)*n(state.moduleTeam.Picker);return pickerCapacity>0?roundedNeed(shiftTarget/pickerCapacity):0}
 function renderModuleSummary(targetShift, regularGap, longGap) {
  const team = activePattern().team;
  function card(shift, label, gap) {
@@ -872,13 +879,17 @@ function renderModuleSummary(targetShift, regularGap, longGap) {
    </article>`;
  }
  const cards = card(team, "Tiap shift", team === "Regular" ? regularGap : longGap);
- return `<div class="module-summary-head"><b>Rekomendasi tim</b><div class="module-target-shift"><span>Target per shift</span><strong>${fmt(targetShift)} PO</strong></div></div>
+ return `<div class="module-summary-head"><b>Rekomendasi ${activePattern().label} · ${activePattern().shifts} shift</b><div class="module-target-shift"><span>Target per shift</span><strong>${fmt(targetShift)} PO</strong></div></div>
    <div class="module-shifts one-plan">${cards}</div>
    <details class="team-basis"><summary>Dasar hitung</summary><p>Rekomendasi modul memakai target PO dan produktivitas Picker. Tambahan orang dihitung dari kekurangan tiap posisi di tabel, termasuk perubahan manual. Tabel memakai metode ${state.calculationMode === "module" ? "komposisi modul" : "produktivitas per posisi"}.</p></details>`;
 }
-function calculated(role,shift){const shiftTarget=targetPerShift();if(state.calculationMode==="module"){const modules=modulesForShift(shift);if(role==="Inbound"||role==="Return"){const inboundRaw=modules*n(state.moduleTeam.Inbound),returnRaw=modules*n(state.moduleTeam.Return),returnWhole=Math.floor(returnRaw+1e-9);return role==="Return"?returnWhole:inboundRaw+(returnRaw-returnWhole)}return modules*n(state.moduleTeam[role])}if(prodRoles.includes(role)){const p=shift==="Regular"?n(state.productivity[role]):longProd(role);if(!p)return 0;return roundedNeed(shiftTarget/p)}return n(state.fixed[shift][role])}
-function requirement(role,shift){return Object.prototype.hasOwnProperty.call(state.manual[shift],role)?n(state.manual[shift][role]):calculated(role,shift)}
-function freelance(role,shift){return Math.max(0,requirement(role,shift)-n(state.existing[role]))}
+function calculated(role,shift,plan=activePattern()){const shiftTarget=targetPerShift(plan);if(state.calculationMode==="module"){const modules=modulesForShift(shift,plan);if(role==="Inbound"||role==="Return"){const inboundRaw=modules*n(state.moduleTeam.Inbound),returnRaw=modules*n(state.moduleTeam.Return),returnWhole=Math.floor(returnRaw+1e-9);return role==="Return"?returnWhole:inboundRaw+(returnRaw-returnWhole)}return modules*n(state.moduleTeam[role])}if(prodRoles.includes(role)){const p=shift==="Regular"?n(state.productivity[role]):longProd(role);if(!p)return 0;return roundedNeed(shiftTarget/p)}return n(state.fixed[shift][role])}
+function manualKey(shift, plan=activePattern()) { return shift==="Regular" && plan===planningPatterns.regular3 ? "Regular3" : shift; }
+function requirement(role,shift,plan=activePattern()){
+ const overrides=state.manual[manualKey(shift,plan)] || {};
+ return Object.hasOwn(overrides,role) ? n(overrides[role]) : calculated(role,shift,plan);
+}
+function freelance(role,shift,plan=activePattern()){return Math.max(0,requirement(role,shift,plan)-n(state.existing[role]))}
 function durationLabel(hours){if(hours===null||!Number.isFinite(hours))return "Tidak dapat dihitung";const minutes=Math.max(0,Math.ceil(hours*60-1e-9));if(minutes===0)return "0 menit";const h=Math.floor(minutes/60),m=minutes%60;return (h?h+" jam":"")+(h&&m?" ":"")+(m?m+" menit":"")}
 function renderSimulation(){
  const sim=state.simulation||{};
@@ -1039,16 +1050,36 @@ function setMenu(view){
  $("#menuOvertime").classList.toggle("active",!eventActive);
  $("#menuOvertime").setAttribute("aria-current",eventActive?"false":"page");
 }
+function selectedPatterns(){
+ return Object.keys(planningPatterns).filter(key=>key===state.planningMode || state.comparisonPlans?.includes(key));
+}
+function comparisonTable(keys){
+ const plans=keys.map(key=>planningPatterns[key]);
+ function cells(values){
+   return values.map(value=>`<td>${value}</td>`).join("");
+ }
+ function row(label,values){return `<tr><th scope="row">${label}</th>${cells(values)}</tr>`;}
+ function counts(need,gap){return `<strong>${fmtPeople(gap)}</strong><small>${fmtPeople(need)} dibutuhkan</small>`;}
+ const rows=roles.map(role=>row(role,plans.map(plan=>counts(requirement(role,plan.team,plan),freelance(role,plan.team,plan))))).join("");
+ const totals=plans.map(plan=>counts(roles.reduce((a,r)=>a+requirement(r,plan.team,plan),0),roles.reduce((a,r)=>a+freelance(r,plan.team,plan),0)));
+ return `<article class="card compare-card"><h2>Perbandingan per shift</h2><p>Angka tebal menunjukkan tambahan freelance.</p><table><thead><tr><th scope="col">Posisi</th>${plans.map(plan=>`<th scope="col">${plan.label}<br>${plan.shifts} shift</th>`).join("")}</tr></thead><tbody>${row("Target PO",plans.map(plan=>fmt(targetPerShift(plan))))}${row("Modul",plans.map(plan=>fmtPeople(modulesForShift(plan.team,plan))))}${rows}</tbody><tfoot>${row("Total tim",totals)}</tfoot></table></article>`;
+}
 function render(){
+ const selected=selectedPatterns();
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=targetPerShift();
  const regularGap=sum("Regular"),longGap=sum("Long");
- $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><div class="planning-options">${Object.entries(planningPatterns).map(([key,plan])=>`<button type="button" class="planning-option ${plan===activePattern()?"active":""}" data-plan="${key}" aria-pressed="${plan===activePattern()}"><b>${plan.label}</b><small>1 hari · ${plan.shifts} shift</small></button>`).join("")}</div>`;
- $("#planningChoice").querySelectorAll("[data-plan]").forEach(btn=>btn.addEventListener("click",()=>{state.planningMode=btn.dataset.plan;save();render()}))
+ $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><small>Pilih beberapa pola untuk membandingkan.</small><div class="planning-options">${Object.entries(planningPatterns).map(([key,plan])=>`<button type="button" class="planning-option ${selected.includes(key)?"active":""}" data-plan="${key}" aria-pressed="${selected.includes(key)}"><b>${plan.label}</b><small>1 hari · ${plan.shifts} shift</small></button>`).join("")}</div>`;
+ $("#planningChoice").querySelectorAll("[data-plan]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.plan;
+ const next=selected.includes(key)?selected.filter(value=>value!==key):[...selected,key];
+ if(!next.length){toast("Pilih minimal satu pola");return}
+ state.comparisonPlans=next;
+ if(!next.includes(state.planningMode))state.planningMode=next[0];
+ save();render();$("#planningChoice [data-plan='"+key+"']").focus({preventScroll:true})}))
  const moduleSummary=$("#moduleSummary");moduleSummary.hidden=n(state.target)<=0;moduleSummary.innerHTML=renderModuleSummary(targetShift,regularGap,longGap)
  const targetInput=$("#targetPO");
  if(document.activeElement!==targetInput)targetInput.value=state.target;
  $("#targetHint").hidden=!(targetInput.value===""||n(targetInput.value)===0);
- $("#tables").innerHTML=table(activePattern().team);
+ $("#tables").innerHTML=selected.length>1 ? comparisonTable(selected) : table(activePattern().team);
  renderSimulation();
  if($("#settingsBackdrop").classList.contains("open"))refreshSettingsValues();if($("#exportBackdrop").classList.contains("open"))renderExport();
 }
@@ -1056,7 +1087,7 @@ function table(shift){const title=shift==="Regular"?"MPP Regular":"MPP Long Shif
  const help=state.calculationMode==="module"?(shift==="Regular"?"Jumlah modul dihitung dari target PO per shift ÷ produktivitas Picker ÷ Picker per modul, lalu dibulatkan ke atas. Kebutuhan setiap role adalah jumlah modul × komposisi role per modul. Jika hasil Inbound/Return pecahan, Return dibulatkan ke bawah dan sisanya dialihkan ke Inbound.":"Jumlah modul memakai produktivitas Picker Long Shift. Kebutuhan setiap role adalah jumlah modul × komposisi role per modul. Jika hasil Inbound/Return pecahan, Return dibulatkan ke bawah dan sisanya dialihkan ke Inbound."):(shift==="Regular"?"Kebutuhan Regular dihitung dari target PO per shift dan produktivitas Regular per orang. Role pendukung memakai jumlah tetap dari Pengaturan. Freelance adalah selisih kebutuhan dengan MPP Existing.":"Kebutuhan Long Shift memakai produktivitas Long Shift (otomatis mengikuti jam efektif dan bisa diubah di Pengaturan). Role pendukung memakai jumlah tetap. Freelance adalah selisih kebutuhan dengan MPP Existing.");
  const badge=state.calculationMode==="module"?` · ${modulesForShift(shift)} modul`:"";
  const schedule=planSchedule();
- return `<article class="card ${shift==="Long"?"long-shift":""}"><div class="card-head"><h2>${title}</h2><span>${schedule}${badge}</span></div><details class="card-info" data-info="${shift}" ${infoOpen[shift]?"open":""}><summary>Bagaimana angka kebutuhan dihitung?</summary><p>${help}</p><p>Angka desimal pada komposisi menunjukkan porsi orang per modul. Kebutuhan bisa diedit langsung; kotak kuning menandakan ubahan manual.</p></details><div class="table-wrap"><table class="staff-table"><thead><tr><th>Role</th><th>Kebutuhan</th><th>MPP Existing</th><th>Freelance</th></tr></thead><tbody>${roles.map(r=>{const manual=Object.hasOwn(state.manual[shift],r);return `<tr><td><span class="role-label"><span class="role-icon" aria-hidden="true">${({"Picker":"🛒","Packer":"📦","Stocker":"🗄️","Inbound":"📥","Return":"↩️","Carbox":"🏷️","Dispatcher":"🧭"})[r]||"•"}</span>${r}</span></td><td><input type="number" min="0" step="0.1" inputmode="decimal" aria-label="${shift}: ${r} - Kebutuhan" data-need="${shift}|${r}" class="${manual?"manual":""}" value="${requirement(r,shift)}"></td><td class="existing-val">${fmtPeople(state.existing[r])}</td><td class="gap">${fmtPeople(freelance(r,shift))}</td></tr>`}).join("")}<tr class="total"><td>Total</td><td>${fmtPeople(totalNeed)}</td><td>${fmtPeople(totalExisting)}</td><td class="gap">${fmtPeople(totalGap)}</td></tr></tbody></table></div></article>`}
+ return `<article class="card ${shift==="Long"?"long-shift":""}"><div class="card-head"><h2>${title}</h2><span>${schedule}${badge}</span></div><details class="card-info" data-info="${shift}" ${infoOpen[shift]?"open":""}><summary>Bagaimana angka kebutuhan dihitung?</summary><p>${help}</p><p>Angka desimal pada komposisi menunjukkan porsi orang per modul. Kebutuhan bisa diedit langsung; kotak kuning menandakan ubahan manual.</p></details><div class="table-wrap"><table class="staff-table"><thead><tr><th>Role</th><th>Kebutuhan</th><th>MPP Existing</th><th>Freelance</th></tr></thead><tbody>${roles.map(r=>{const manual=Object.hasOwn(state.manual[manualKey(shift)] || {},r);return `<tr><td><span class="role-label"><span class="role-icon" aria-hidden="true">${({"Picker":"🛒","Packer":"📦","Stocker":"🗄️","Inbound":"📥","Return":"↩️","Carbox":"🏷️","Dispatcher":"🧭"})[r]||"•"}</span>${r}</span></td><td><input type="number" min="0" step="0.1" inputmode="decimal" aria-label="${shift}: ${r} - Kebutuhan" data-need="${shift}|${r}" class="${manual?"manual":""}" value="${requirement(r,shift)}"></td><td class="existing-val">${fmtPeople(state.existing[r])}</td><td class="gap">${fmtPeople(freelance(r,shift))}</td></tr>`}).join("")}<tr class="total"><td>Total</td><td>${fmtPeople(totalNeed)}</td><td>${fmtPeople(totalExisting)}</td><td class="gap">${fmtPeople(totalGap)}</td></tr></tbody></table></div></article>`}
 function refreshSettingsValues() {
  const form = $("#settingsContent");
  for (const role of prodRoles) {
@@ -1124,6 +1155,14 @@ function renderExport(){
  state.export.shift=activePattern().team;
  const e=state.export,shift=e.shift,title=subject();
  $("#exportContent").innerHTML='<div class="export-fields">'+exportInput("Nama superior","superior",e.superior)+exportInput("Nama event","event",e.event)+exportInput("Bulan & tahun","month",e.month)+exportInput("Lokasi MWH","location",e.location)+'</div><p class="hint">Tabel '+activePattern().label+' · '+planSchedule()+'</p><div class="export-actions"><button class="btn primary export-copy" id="copyBody" type="button">Salin isi email</button><div class="export-secondary"><button class="btn" id="copySubject" type="button">Salin judul email</button><button class="btn" id="downloadCsv" type="button">Unduh Excel / CSV</button></div></div><div class="export-preview-tabs" role="tablist" aria-label="Tampilan isi pengajuan"><button type="button" role="tab" aria-selected="true" aria-controls="previewEmail" id="previewTab">Preview</button><button type="button" role="tab" aria-selected="false" aria-controls="plainEmailTab" id="plainEmailTabButton">Teks email</button></div><div class="export-preview-panel" id="previewEmail" role="tabpanel" aria-labelledby="previewTab">'+emailHtml()+'</div><pre class="export-preview-panel plain-email-panel" id="plainEmailTab" role="tabpanel" aria-labelledby="plainEmailTabButton" hidden>'+esc(bodyText())+'</pre><p class="hint">Salin isi email lalu tempel di badan email. Tabel dan warna ikut terbawa bila aplikasi email mendukung format HTML.</p>';
+ if(selectedPatterns().length>1){
+   const label=document.createElement("label");
+   label.textContent="Pola untuk pengajuan ";
+   const select=document.createElement("select");
+   selectedPatterns().forEach(key=>{const p=planningPatterns[key];select.add(new Option(p.label+" · "+p.shifts+" shift",key,false,key===state.planningMode))});
+   select.onchange=()=>{state.planningMode=select.value;save();render()};
+   label.append(select);$("#exportContent").prepend(label);
+ }
  $("#exportContent").querySelectorAll("[data-export]").forEach(el=>el.addEventListener("change",()=>{state.export[el.dataset.export]=el.value;save();renderExport()}));
  $("#previewTab").onclick=()=>{ $("#previewTab").setAttribute("aria-selected","true");$("#plainEmailTabButton").setAttribute("aria-selected","false");$("#previewEmail").hidden=false;$("#plainEmailTab").hidden=true;};
  $("#plainEmailTabButton").onclick=()=>{ $("#previewTab").setAttribute("aria-selected","false");$("#plainEmailTabButton").setAttribute("aria-selected","true");$("#previewEmail").hidden=true;$("#plainEmailTab").hidden=false;};
@@ -1148,7 +1187,7 @@ function downloadCsv(){const s=state.export.shift;const rows=[["Role","MPP Exist
 let toastTimer=null;function toast(msg,action=null){const t=$("#toast"),message=$("#toastMessage"),button=$("#toastAction");message.textContent=msg;button.hidden=!action;if(action){button.textContent=action.label;button.onclick=()=>{clearTimeout(toastTimer);t.classList.remove("show");action.run()}}else button.onclick=null;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),action?6000:2600)}
 function open(id){$("#"+id).classList.add("open");document.body.style.overflow="hidden"}function close(id){if(id==="settingsBackdrop"&&settingsDirty){open("settingsConfirmBackdrop");return}$("#"+id).classList.remove("open");if(!document.querySelector(".backdrop.open"))document.body.style.overflow=""}
 $("#keepEditingSettings").onclick=()=>close("settingsConfirmBackdrop");$("#discardSettings").onclick=()=>{if(settingsSnapshot)state=settingsSnapshot;settingsDirty=false;settingsSnapshot=null;close("settingsConfirmBackdrop");close("settingsBackdrop");render()};$("#saveAndCloseSettings").onclick=()=>{$("#saveSettings").click();close("settingsConfirmBackdrop");close("settingsBackdrop")};
-$("#targetPO").addEventListener("input",e=>{state.target=clamp(e.target.value);save();render()});$("#tables").addEventListener("change",e=>{const el=e.target.closest("[data-need]");if(!el)return;const [shift,role]=el.dataset.need.split("|");state.manual[shift][role]=clamp(el.value);save();render()});$("#resetManual").onclick=()=>{const previous=structuredClone(state.manual);state.manual={Regular:{},Long:{}};save();render();toast("Ubahan manual direset",{label:"Urungkan",run:()=>{state.manual=previous;save();render();toast("Reset dibatalkan")}})};$("#openSettings").onclick=()=>{settingsSnapshot=structuredClone(state);settingsDirty=false;renderSettings();open("settingsBackdrop")};$("#openExport").onclick=()=>{renderExport();open("exportBackdrop")};$("#toolbarRequest").onclick=()=>{if($("#eventView").hidden){renderWhatsApp();open("waBackdrop")}else{renderExport();open("exportBackdrop")}};$("#createRequest").onclick=()=>{renderExport();open("exportBackdrop")};$("#tables").addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.info)infoOpen[d.dataset.info]=d.open},true);document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>close(b.dataset.close)));document.querySelectorAll(".backdrop").forEach(b=>b.addEventListener("click",e=>{if(e.target===b)close(b.id)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".backdrop.open").forEach(x=>close(x.id))});
+$("#targetPO").addEventListener("input",e=>{state.target=clamp(e.target.value);save();render()});$("#tables").addEventListener("change",e=>{const el=e.target.closest("[data-need]");if(!el)return;const [shift,role]=el.dataset.need.split("|");(state.manual[manualKey(shift)] ||= {})[role]=clamp(el.value);save();render()});$("#resetManual").onclick=()=>{const previous=structuredClone(state.manual);state.manual={Regular:{},Regular3:{},Long:{}};save();render();toast("Ubahan manual direset",{label:"Urungkan",run:()=>{state.manual=previous;save();render();toast("Reset dibatalkan")}})};$("#openSettings").onclick=()=>{settingsSnapshot=structuredClone(state);settingsDirty=false;renderSettings();open("settingsBackdrop")};$("#openExport").onclick=()=>{renderExport();open("exportBackdrop")};$("#toolbarRequest").onclick=()=>{if($("#eventView").hidden){renderWhatsApp();open("waBackdrop")}else{renderExport();open("exportBackdrop")}};$("#createRequest").onclick=()=>{renderExport();open("exportBackdrop")};$("#tables").addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.info)infoOpen[d.dataset.info]=d.open},true);document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>close(b.dataset.close)));document.querySelectorAll(".backdrop").forEach(b=>b.addEventListener("click",e=>{if(e.target===b)close(b.id)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".backdrop.open").forEach(x=>close(x.id))});
 $("#menuEvent").onclick=()=>setMenu("event");$("#menuOvertime").onclick=()=>setMenu("overtime");setMenu("event");
 render();
 })();
