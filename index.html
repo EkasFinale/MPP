@@ -870,6 +870,12 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 #simulation .ot-primary-fields input{width:100%;min-height:3.5rem;border:1px solid var(--line);border-radius:.875rem;background:var(--surface-2);color:var(--ink);font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
 .ot-primary-fields small{font-size:.75rem;color:var(--muted)}
 @media(max-width:480px){.ot-primary-fields{grid-template-columns:1fr;gap:.75rem}}
+#simulation .overtime-result-meta :is(label,span),#simulation .overtime-needed span,#simulation .field label,#simulation legend{display:block;font-size:.9375rem;line-height:1.35;color:var(--muted)}
+#simulation .overtime-result-meta b{font-size:1.125rem}
+#simulation .overtime-role,#simulation h3{font-size:1.125rem}
+#simulation [data-available]{width:100%;box-sizing:border-box;margin-top:.375rem;min-height:44px;padding:.35rem .6rem;border-radius:.625rem;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:1.25rem;font-weight:650}
+#simulation .segmented-control label span,#simulation .sim-productivity-grid input{font-size:1rem}
+#simulation :is(.input-hint,.sim-explanation,.sim-available-heading span){font-size:.875rem;line-height:1.45}
 </style>
 </head>
 <body>
@@ -978,15 +984,12 @@ function renderSimulation(){
  resultRows.forEach(row=>{
   const extraText=row.extra===null?"Belum dapat dihitung":row.extra>0?"+"+fmt(row.extra)+" orang":"Cukup";
   const otText=row.overtime===null?"Belum dapat dihitung":durationLabel(row.overtime);
-  out+='<article class="overtime-result-card"><div class="overtime-role">'+row.role+'</div><div class="overtime-needed"><span>Orang dibutuhkan</span><strong>'+(row.needed===null?"—":fmt(row.needed))+'</strong></div><div class="overtime-result-meta"><div><span>Orang tersedia</span><b>'+fmt(row.people)+'</b></div><div><span>Tambahan orang</span><b class="'+(row.extra>0?"sim-warn":"sim-good")+'">'+extraText+'</b></div><div><span>Estimasi lembur</span><b class="'+(row.overtime>0?"sim-warn":"sim-good")+'">'+otText+'</b></div></div></article>';
+  out+='<article class="overtime-result-card"><div class="overtime-role">'+row.role+'</div><div class="overtime-needed"><span>Orang dibutuhkan</span><strong>'+(row.needed===null?"—":fmt(row.needed))+'</strong></div><div class="overtime-result-meta"><div><label for="available'+row.role+'">Orang tersedia</label><input id="available'+row.role+'" aria-label="'+row.role+' tersedia" data-available="'+row.role+'" type="number" min="0" step="1" inputmode="numeric" value="'+row.people+'"></div><div><span>Tambahan orang</span><b data-extra class="'+(row.extra>0?"sim-warn":"sim-good")+'">'+extraText+'</b></div><div><span>Estimasi lembur</span><b data-overtime class="'+(row.overtime>0?"sim-warn":"sim-good")+'">'+otText+'</b></div></div></article>';
  });
  out+='</div></section>';
  out+='<section class="overtime-inputs" aria-labelledby="overtimeInputsTitle"><div class="overtime-inputs-head"><h3 id="overtimeInputsTitle">Tim dan produktivitas</h3></div><div class="simulation-controls">';
  out+='<fieldset class="segmented-field"><legend>Shift produktivitas</legend><div class="segmented-control">'+[['Regular','Regular'],['Long','Long Shift']].map(x=>'<label><input type="radio" name="simShift" data-sim="shift" value="'+x[0]+'"'+selected(x[0],sim.shift)+'><span>'+x[1]+'</span></label>').join('')+'</div></fieldset>';
  out+='<fieldset class="segmented-field"><legend>Sumber jumlah orang</legend><div class="segmented-control staffing-segments">'+[['existing','MPP Existing'],['event','MPP event'],['manual','Isi sendiri']].map(x=>'<label><input type="radio" name="simStaffing" data-sim="staffing" value="'+x[0]+'"'+selected(x[0],sim.staffing)+'><span>'+x[1]+'</span></label>').join('')+'</div></fieldset>';
- if(sim.staffing==="manual"){
-  out+='<div class="sim-available-grid"><div class="sim-available-heading"><b>Jumlah tenaga tersedia</b><span>Isi jumlah yang ada sekarang.</span></div><div class="field"><label for="simManualPicker">Picker tersedia</label><input id="simManualPicker" data-sim="manualPicker" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.manual?.Picker)+'"></div><div class="field"><label for="simManualPacker">Packer tersedia</label><input id="simManualPacker" data-sim="manualPacker" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.manual?.Packer??sim.manual?.Checker??0)+'"></div></div>';
- }
  out+='<div class="sim-productivity-grid"><div class="sim-available-heading"><b>Produktivitas per orang</b><span>Nilai awal mengikuti Pengaturan; bisa diedit.</span></div>';
  ['Picker','Packer'].forEach(role=>{
   const overrides=sim.productivityManual?.[sim.shift||"Regular"]||{},manual=Object.hasOwn(overrides,role);
@@ -995,6 +998,31 @@ function renderSimulation(){
  });
  out+='</div><p class="sim-explanation"><b>Perkiraan lembur</b> menganggap laju kerja tetap sama. Waktu yang dihitung sudah bersih dari jeda.</p></div></section></div>';
  $("#simulation").innerHTML=out;
+ $("#simulation").querySelectorAll("[data-available]").forEach(input=>{
+   input.addEventListener("input",()=>{
+     if(input.value==="" || !input.validity.valid) return;
+     if(sim.staffing!=="manual"){
+       sim.manual ||= {};
+       for(const row of resultRows) sim.manual[row.role]=row.people;
+     }
+     const role=input.dataset.available;
+     sim.manual[role]=input.valueAsNumber;
+     sim.staffing="manual";
+     $("#simulation input[name=simStaffing][value=manual]").checked=true;
+     const row=overtimeRows().find(item=>item.role===role);
+     const card=input.closest(".overtime-result-card");
+     const extra=card.querySelector("[data-extra]"), overtime=card.querySelector("[data-overtime]");
+     extra.textContent=row.extra===null?"Belum dapat dihitung":row.extra>0?"+"+fmt(row.extra)+" orang":"Cukup";
+     extra.className=row.extra>0?"sim-warn":"sim-good";
+     overtime.textContent=row.overtime===null?"Belum dapat dihitung":durationLabel(row.overtime);
+     overtime.className=row.overtime>0?"sim-warn":"sim-good";
+     save();
+   });
+   input.addEventListener("blur",()=>{
+     const row=overtimeRows().find(item=>item.role===input.dataset.available);
+     input.value=row.people;
+   });
+ });
  $("#openOvertimeRequest").addEventListener("click",()=>{renderWhatsApp();open("waBackdrop")});
  $("#resetSimulation").addEventListener("click",()=>{
   const fresh=structuredClone(defaults.simulation);
@@ -1015,8 +1043,6 @@ function renderSimulation(){
   else if(key==="productivityPicker"||key==="productivityPacker"){const role=key==="productivityPicker"?"Picker":"Packer";sim.productivityManual??={Regular:{},Long:{}};sim.productivityManual[sim.shift||"Regular"]??={};sim.productivityManual[sim.shift||"Regular"][role]=clamp(el.value);}
   else if(key==="shift"){sim.shift=el.value;}
   else if(key==="staffing"){sim.staffing=el.value;}
-  else if(key==="manualPicker")sim.manual.Picker=clamp(el.value);
-  else if(key==="manualPacker")sim.manual.Packer=clamp(el.value);
   state.simulation=sim;save();renderSimulation();
  }));
 }
