@@ -701,7 +701,7 @@ $("#restoreLongAuto").onclick=()=>{state.longProductivityManual={};settingsDirty
 function setPath(obj,path,value){const p=path.split(".");let cur=obj;for(let i=0;i<p.length-1;i++)cur=cur[p[i]];cur[p.at(-1)]=value}
 function emailHtml(){
  const e=state.export,s=e.shift;
- const shiftName=s==="Regular"?"Regular (1 Day Service)":"Long Shift (Next Day)";
+ const shiftName=state.planningMode==="regular"?"Regular (1 Hari · 2 Shift)":s==="Regular"?"Regular · Hari 1":"Long Shift · Hari 2";
  const base="border:1px solid #111;padding:6px 10px;";
  const td=(value,extra="")=>"<td style=\""+base+extra+"\">"+value+"</td>";
  const totalExisting=roles.reduce((a,r)=>a+n(state.existing[r]),0);
@@ -728,8 +728,10 @@ function emailHtml(){
  return out;
 }
 function renderExport(){
+ if(state.planningMode==="regular")state.export.shift="Regular";
  const e=state.export,shift=e.shift,title=subject();
  $("#exportContent").innerHTML='<div class="export-fields">'+exportInput("Nama superior","superior",e.superior)+exportInput("Nama event","event",e.event)+exportInput("Bulan & tahun","month",e.month)+exportInput("Lokasi MWH","location",e.location)+'</div><div class="field-label">Tabel yang dipakai</div><div class="choice-row"><label><input type="radio" name="expShift" value="Regular" '+(shift==="Regular"?"checked":"")+' > Regular (1 Day Service)</label><label><input type="radio" name="expShift" value="Long" '+(shift==="Long"?"checked":"")+' > Long Shift (Next Day)</label></div><div class="export-actions"><button class="btn" id="copyBody">📋 Salin isi email</button><button class="btn" id="copySubject">Salin judul email</button><button class="btn primary" id="downloadCsv">📊 Unduh Excel (CSV)</button></div><div class="subject" id="emailSubject">'+esc(title)+'</div><div class="preview" id="previewEmail">'+emailHtml()+'</div><p class="hint">Klik Salin isi email, lalu tempel ke badan email. Tabel dan warna ikut terbawa ke Gmail atau Outlook.</p>';
+ if(state.planningMode==="regular")$("#exportContent").querySelector('[name="expShift"][value="Long"]')?.closest("label")?.remove();
  $("#exportContent").querySelectorAll("[data-export]").forEach(el=>el.addEventListener("change",()=>{state.export[el.dataset.export]=el.value;save();renderExport()}));
  $("#exportContent").querySelectorAll("[name=expShift]").forEach(el=>el.addEventListener("change",()=>{state.export.shift=el.value;save();renderExport()}));
  $("#copyBody").onclick=copyRichEmail;
