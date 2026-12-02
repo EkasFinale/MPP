@@ -354,6 +354,45 @@ button,input,select,.panel,.card,.metric{transition:background-color .18s ease,b
  }
  .target-panel .module-summary{grid-column:1;grid-row:3}
 }
+
+/* Decision summary under the PO entry */
+.decision-summary{
+ grid-column:1;grid-row:2;align-self:center;min-width:0;
+ padding:12px;border:1px solid rgba(255,255,255,.88);border-radius:16px;
+ background:rgba(255,255,255,.52);box-shadow:inset 0 1px 0 rgba(255,255,255,.86)
+}
+.decision-summary-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.decision-summary-head b{font-size:12px;color:#263853}
+.decision-summary-head span{font-size:10px;color:var(--muted)}
+.decision-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.decision-card{display:grid;gap:3px;min-width:0;padding:9px 10px;border-radius:12px;background:rgba(227,236,248,.68);border:1px solid rgba(255,255,255,.92)}
+.decision-card.regular{border-left:3px solid #35a66b}
+.decision-card.long{border-left:3px solid #8176df}
+.decision-card>span{font-size:10px;font-weight:750;color:var(--muted)}
+.decision-card strong{font-size:21px;line-height:1.1;color:#1a6f47;font-variant-numeric:tabular-nums}
+.decision-card.long strong{color:#6157c8}
+.decision-card strong small{font-size:10px;font-weight:650;color:var(--muted)}
+.decision-card em{font-size:9px;font-style:normal;color:#627087}
+.decision-summary>p{margin:7px 0 0;font-size:9px;line-height:1.35;color:var(--muted)}
+@media(min-width:951px){
+ .target-panel{grid-template-rows:auto minmax(0,1fr) auto}
+ .target-panel .target-field{grid-row:1;align-self:end}
+ .target-panel .decision-summary{grid-column:1;grid-row:2}
+ .target-panel #resetManual{grid-row:3}
+ .target-panel .module-summary{grid-row:1 / span 3}
+}
+@media(max-width:950px){
+ .target-panel{grid-template-rows:auto auto auto auto}
+ .target-panel .decision-summary{grid-column:1/-1;grid-row:2}
+ .target-panel #resetManual{grid-row:3}
+ .target-panel .module-summary{grid-row:4}
+}
+@media(max-width:520px){
+ .decision-summary{padding:10px}
+ .decision-summary-head{margin-bottom:7px}
+ .decision-card{padding:8px}
+ .decision-card strong{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -370,6 +409,7 @@ button,input,select,.panel,.card,.metric{transition:background-color .18s ease,b
   <section id="eventView" class="planner-view">
     <section class="panel target-panel" aria-label="Target PO">
       <div class="field target-field"><label for="targetPO">Total Target PO</label><input id="targetPO" type="number" min="0" step="1" inputmode="numeric" value="24163"><small class="field-hint" id="targetHint" role="status" hidden>Isi target PO untuk melihat kebutuhan MPP.</small></div>
+      <section id="decisionSummary" class="decision-summary" aria-label="Ringkasan kebutuhan tenaga kerja"></section>
       <button id="resetManual" class="btn" type="button">Reset ubahan manual</button>
       <section id="moduleSummary" class="module-summary" aria-label="Kebutuhan modul" hidden></section>
     </section>
@@ -586,6 +626,7 @@ function render(){
  const regularGap=sum("Regular"),longGap=sum("Long"),hasTarget=n(state.target)>0;
  const note=value=>!hasTarget?"Masukkan target PO untuk melihat kebutuhan.":value>0?"Butuh tambahan "+fmtPeople(value)+" porsi orang":"Tim existing cukup";
  $("#summary").innerHTML=`<div class="metric"><div class="metric-value">${fmt(targetShift)}</div><div class="metric-label">Target output / shift (2 shift)</div></div><div class="metric green"><div class="metric-value">${fmt(regularGap)}</div><div class="metric-label">Freelance Regular</div><div class="metric-note">${note(regularGap)}</div></div><div class="metric green"><div class="metric-value">${fmt(longGap)}</div><div class="metric-label">Freelance Long Shift</div><div class="metric-note">${note(longGap)}</div></div>`;
+ $("#decisionSummary").innerHTML=`<div class="decision-summary-head"><b>Tambahan MPP dibutuhkan</b><span>per shift</span></div><div class="decision-summary-grid"><article class="decision-card regular"><span>Regular</span><strong>${fmtPeople(regularGap)} <small>orang</small></strong><em>${regularGap>0?"Perlu tambahan":"Tim existing cukup"}</em></article><article class="decision-card long"><span>Long Shift</span><strong>${fmtPeople(longGap)} <small>orang</small></strong><em>${longGap>0?"Perlu tambahan":"Tim existing cukup"}</em></article></div><p>Gap dihitung per posisi agar surplus role lain tidak menutup kekurangan posisi.</p>`;
  const moduleSummary=$("#moduleSummary");moduleSummary.hidden=n(state.target)<=0;moduleSummary.innerHTML=renderModuleSummary(targetShift)
  const targetInput=$("#targetPO");
  if(document.activeElement!==targetInput)targetInput.value=state.target;
