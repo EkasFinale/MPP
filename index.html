@@ -767,16 +767,23 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 #simPO{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:none!important}
 .preview table,.wa-table{width:100%;min-width:0!important;table-layout:fixed}
 .preview th,.preview td,.wa-table th,.wa-table td{overflow-wrap:anywhere;word-break:normal}
+.topline .brand-mark{flex:none;background:linear-gradient(145deg,#2374df,#113b86);border-radius:.875rem}
+.topline .brand-name{margin:0;font-size:clamp(1rem,2vw,1.3rem);letter-spacing:-.035em}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topline">
-    <div class="brand"><div class="brand-mark" role="img" aria-label="Ikon MWH Ecomm"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16.5 20 8l14 8.5v15H6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 31V21h16v10M16 25h2m4 0h2M11 16h18M20 8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17 31v-5h6v5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><div><div class="brand-name">MPP Planner</div><div class="brand-tagline">Kalkulator Freelance</div></div></div>
+    <div class="brand"><div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" focusable="false">
+        <path d="M5 36V17l19-10 19 10v19" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m12 22 12-6 12 6-12 6Z" fill="white"/>
+        <path d="M12 25.5 22.5 31v11L12 36.5Z" fill="#A8DBFF"/>
+        <path d="M36 25.5 25.5 31v11L36 36.5Z" fill="white"/>
+      </svg>
+    </div><div><h1 class="brand-name">MPP Planner</h1><div class="brand-tagline">Kalkulator Freelance</div></div></div>
     <div class="action-row"><button class="btn" id="openExport" type="button">📤 <span>Export</span></button><button class="btn" id="openSettings" type="button">⚙ <span>Pengaturan</span></button></div>
   </header>
-  <section class="hero"><div><h1 id="heroTitle">Siap gas event? Cek kebutuhan MPP di sini.</h1><p id="heroDesc">Masukkan target PO event untuk menghitung kebutuhan MPP Regular dan Long Shift secara otomatis.</p></div><div class="tag"><span aria-hidden="true">●</span> Data tersimpan otomatis di perangkat ini</div></section>
-  <aside class="onboarding" id="onboarding" aria-label="Panduan singkat"><div class="onboarding-head"><strong>Mulai cepat</strong><button type="button" id="dismissOnboarding" class="onboarding-close" aria-label="Tutup panduan">×</button></div><ol><li><b>Isi target PO</b><span>Pilih pola Reguler atau Event.</span></li><li><b>Cek angka kuning</b><span>Kuning berarti diubah manual.</span></li><li><b>Buat pengajuan</b><span>Salin email untuk dikirim ke atasan.</span></li></ol></aside>
   <nav class="planner-nav" aria-label="Menu perhitungan">
     <button class="menu-tab active" id="menuEvent" type="button" aria-current="page">Event</button>
     <button class="menu-tab" id="menuOvertime" type="button">Lembur</button>
@@ -997,8 +1004,6 @@ function setMenu(view){
  $("#menuEvent").setAttribute("aria-current",eventActive?"page":"false");
  $("#menuOvertime").classList.toggle("active",!eventActive);
  $("#menuOvertime").setAttribute("aria-current",eventActive?"false":"page");
- $("#heroTitle").textContent=eventActive?"Rencanakan kebutuhan MPP sesuai pola operasional.":"PO masih tersisa? Hitung kebutuhan lemburnya.";
- $("#heroDesc").textContent=eventActive?"Pilih Reguler untuk penyelesaian 1 hari dengan 2 shift, atau Event untuk penyelesaian 2 hari.":"Masukkan PO tersisa dan sisa waktu kerja bersih untuk menghitung kebutuhan Picker/Packer serta estimasi lembur.";
 }
 function render(){
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=Math.ceil(n(state.target)/2);
@@ -1099,7 +1104,6 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text)}catc
 function downloadCsv(){const s=state.export.shift;const rows=[["Role","MPP Existing","MPP Event","GAP MPP"],...roles.map(r=>[r,state.existing[r],requirement(r,s),freelance(r,s)]),["Total",roles.reduce((a,r)=>a+n(state.existing[r]),0),roles.reduce((a,r)=>a+requirement(r,s),0),roles.reduce((a,r)=>a+freelance(r,s),0)]];const csv="\ufeff"+rows.map(row=>row.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=`MPP_Freelance_${state.export.location}_${s}.csv`;a.click();URL.revokeObjectURL(a.href);toast("File CSV berhasil diunduh")}
 let toastTimer=null;function toast(msg,action=null){const t=$("#toast"),message=$("#toastMessage"),button=$("#toastAction");message.textContent=msg;button.hidden=!action;if(action){button.textContent=action.label;button.onclick=()=>{clearTimeout(toastTimer);t.classList.remove("show");action.run()}}else button.onclick=null;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),action?6000:2600)}
 function open(id){$("#"+id).classList.add("open");document.body.style.overflow="hidden"}function close(id){if(id==="settingsBackdrop"&&settingsDirty){open("settingsConfirmBackdrop");return}$("#"+id).classList.remove("open");if(!document.querySelector(".backdrop.open"))document.body.style.overflow=""}
-$("#dismissOnboarding").onclick=()=>{try{sessionStorage.setItem("mpp-onboarding-dismissed","1")}catch{}$("#onboarding").hidden=true};try{if(sessionStorage.getItem("mpp-onboarding-dismissed"))$("#onboarding").hidden=true}catch{}
 $("#keepEditingSettings").onclick=()=>close("settingsConfirmBackdrop");$("#discardSettings").onclick=()=>{if(settingsSnapshot)state=settingsSnapshot;settingsDirty=false;settingsSnapshot=null;close("settingsConfirmBackdrop");close("settingsBackdrop");render()};$("#saveAndCloseSettings").onclick=()=>{$("#saveSettings").click();close("settingsConfirmBackdrop");close("settingsBackdrop")};
 $("#targetPO").addEventListener("input",e=>{state.target=clamp(e.target.value);save();render()});$("#tables").addEventListener("change",e=>{const el=e.target.closest("[data-need]");if(!el)return;const [shift,role]=el.dataset.need.split("|");state.manual[shift][role]=clamp(el.value);save();render()});$("#resetManual").onclick=()=>{const previous=structuredClone(state.manual);state.manual={Regular:{},Long:{}};save();render();toast("Ubahan manual direset",{label:"Urungkan",run:()=>{state.manual=previous;save();render();toast("Reset dibatalkan")}})};$("#openSettings").onclick=()=>{settingsSnapshot=structuredClone(state);settingsDirty=false;renderSettings();open("settingsBackdrop")};$("#openExport").onclick=()=>{renderExport();open("exportBackdrop")};$("#createRequest").onclick=()=>{renderExport();open("exportBackdrop")};$("#tables").addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.info)infoOpen[d.dataset.info]=d.open},true);document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>close(b.dataset.close)));document.querySelectorAll(".backdrop").forEach(b=>b.addEventListener("click",e=>{if(e.target===b)close(b.id)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".backdrop.open").forEach(x=>close(x.id))});
 $("#menuEvent").onclick=()=>setMenu("event");$("#menuOvertime").onclick=()=>setMenu("overtime");setMenu("event");
