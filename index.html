@@ -1255,6 +1255,9 @@ $("#saveSettings").onclick=()=>{save();settingsDirty=false;settingsSnapshot=stru
 $("#restoreLongAuto").onclick=()=>{state.longProductivityManual={};settingsDirty=true;render()};
 }
 function setPath(obj,path,value){const p=path.split(".");let cur=obj;for(let i=0;i<p.length-1;i++)cur=cur[p[i]];cur[p.at(-1)]=value}
+function emailClosing(e){
+ return `Mohon review dan feedback dari ${e.superior || "[Nama superior]"} untuk pengajuan freelance ${e.event || "[Nama event]"} di atas agar segera kami koordinasikan ke pihak yang terkait setelah mendapat approval.`;
+}
 function emailHtml(){
  const e=state.export,s=e.shift;
  const shiftName=activePattern().label+" · "+planSchedule();
@@ -1279,7 +1282,7 @@ function emailHtml(){
  out+="</tr></thead><tbody>";
  roles.forEach(r=>{const gap=freelance(r,s);out+="<tr>"+td(esc(r))+td(fmtPeople(state.existing[r]),"text-align:center;")+td(fmtPeople(requirement(r,s)),"text-align:center;background:#e2f0d9;")+td(fmtPeople(gap),"text-align:center;"+(gap>0?"background:#fce4d6;":""))+"</tr>"});
  out+="<tr>"+td("<b>Total</b>")+td("<b>"+fmtPeople(totalExisting)+"</b>","text-align:center;")+td("<b>"+fmtPeople(totalNeed)+"</b>","text-align:center;background:#e2f0d9;")+td("<b>"+fmtPeople(totalGap)+"</b>","text-align:center;")+"</tr></tbody></table>";
- out+="<p style=\"margin:0 0 4px\">Mohon review dan feedback dari "+esc(e.superior||"[Nama superior]")+" atas pengajuan tersebut di atas agar segera kami koordinasikan ke pihak yang terkait setelah mendapat approval.</p>";
+ out+="<p style=\"margin:0 0 4px\">"+esc(emailClosing(e))+"</p>";
  out+="<p style=\"margin:0\">Terima kasih</p></div>";
  return out;
 }
@@ -1303,7 +1306,7 @@ function renderExport(){
  $("#downloadCsv").onclick=downloadCsv;
 }
 function exportInput(label,key,val){return `<div class="field"><label for="ex-${key}">${label}</label><input id="ex-${key}" type="text" data-export="${key}" value="${esc(val)}"></div>`}
-function bodyText(){const e=state.export,s=e.shift;const lines=[`Dear ${e.superior||"[Nama superior]"},`,``,`Mohon Review dan Approvalnya untuk pengajuan MPP freelance untuk Event ${e.event} ${e.month} Multi Warehouse ${e.location} dengan rincian sebagai berikut:`,``,`TARGET`,`Event\t${e.event.toUpperCase()}\t${e.location.toUpperCase()}`,`Target Periode\t${fmt(state.target)}`,`Target PO\t${fmt(state.target)}`,`Target Shift\t${activePattern().shifts}`,`Target Output/Shift\t${fmt(targetPerShift())}`,``,`MPP ${e.location.toUpperCase()} ${activePattern().label} · ${planSchedule()}`,`Role\\tMPP Existing\\tMPP Event\\tGAP MPP`];roles.forEach(r=>lines.push(`${r}\t${fmtPeople(state.existing[r])}\t${fmtPeople(requirement(r,s))}\t${fmt(freelance(r,s))}`));lines.push(`Total\t${fmtPeople(roles.reduce((a,r)=>a+n(state.existing[r]),0))}\t${fmtPeople(roles.reduce((a,r)=>a+requirement(r,s),0))}\t${fmtPeople(roles.reduce((a,r)=>a+freelance(r,s),0))}`,``,`Mohon review dan feedback atas pengajuan tersebut agar segera kami koordinasikan ke pihak terkait setelah mendapat approval.`,``,`Terima kasih`);return lines.join("\n")}
+function bodyText(){const e=state.export,s=e.shift;const lines=[`Dear ${e.superior||"[Nama superior]"},`,``,`Mohon Review dan Approvalnya untuk pengajuan MPP freelance untuk Event ${e.event} ${e.month} Multi Warehouse ${e.location} dengan rincian sebagai berikut:`,``,`TARGET`,`Event\t${e.event.toUpperCase()}\t${e.location.toUpperCase()}`,`Target Periode\t${fmt(state.target)}`,`Target PO\t${fmt(state.target)}`,`Target Shift\t${activePattern().shifts}`,`Target Output/Shift\t${fmt(targetPerShift())}`,``,`MPP ${e.location.toUpperCase()} ${activePattern().label} · ${planSchedule()}`,`Role\\tMPP Existing\\tMPP Event\\tGAP MPP`];roles.forEach(r=>lines.push(`${r}\t${fmtPeople(state.existing[r])}\t${fmtPeople(requirement(r,s))}\t${fmt(freelance(r,s))}`));lines.push(`Total\t${fmtPeople(roles.reduce((a,r)=>a+n(state.existing[r]),0))}\t${fmtPeople(roles.reduce((a,r)=>a+requirement(r,s),0))}\t${fmtPeople(roles.reduce((a,r)=>a+freelance(r,s),0))}`,``,emailClosing(e),``,`Terima kasih`);return lines.join("\n")}
 function subject(){const e=state.export;return `<Mohon Konfirmasi> Pengajuan Pemenuhan MPP Freelance ${e.event} ${e.month} MWH ${e.location}`}
 async function copyRichEmail(){
  const rich= emailHtml(),plain=bodyText();
