@@ -903,10 +903,8 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 :where(.app,.dialog) :is(button,input,select,summary,textarea):focus:not(:focus-visible){outline:none!important}
 :where(.app,.dialog) :is(button,input,select,summary,textarea):focus-visible{outline:2px solid var(--blue)!important;outline-offset:2px}
 .phone-patterns{display:none}
-#eventView .action-strip{display:flex;justify-content:flex-end}
-#eventView .action-strip>span{display:none}
-#toolbarRequest{display:none}
-#simulation #openOvertimeRequest{display:inline-flex}
+#eventView .action-strip,#simulation #openOvertimeRequest{display:none}
+#toolbarRequest{display:inline-flex}
 .backdrop{z-index:100}.confirm-backdrop{z-index:110}.toast{z-index:120}
 @media(max-width:700px){
  .app{padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
