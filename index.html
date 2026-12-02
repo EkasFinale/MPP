@@ -881,6 +881,71 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 #tables .staff-table input.manual{background:#ffe694!important;color:#493700!important}
 #tables input[data-existing]{box-sizing:border-box;width:100%;max-width:5.25rem;min-width:0;min-height:44px;padding:.375rem .25rem;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.625rem;font:inherit;font-variant-numeric:tabular-nums}
 #tables input[data-existing]:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.menu-greeting{margin:0 0 1rem;color:var(--muted);font-size:.9375rem}
+#planningChoice .planning-option{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--line);box-shadow:none}
+#planningChoice .planning-option[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}
+#planningChoice .planning-option b::after{content:none}
+.plan-check{display:grid;place-items:center;flex:none;width:1.1rem;height:1.1rem;border:1px solid var(--muted);border-radius:.32rem;font-size:.8rem;line-height:1}
+[aria-pressed=true]>.plan-check{color:white;background:#125db4;border-color:#125db4}
+.daily-total{color:var(--ink);font-size:.875rem;margin:.65rem 0}
+#tables input[data-need]{border:1px solid var(--line);border-bottom:2px solid var(--muted);background:var(--surface-2);min-height:44px}
+#tables input[data-need]:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234c6380' stroke-width='1.7'%3E%3Cpath d='m4 12 9-9 3 3-9 9-4 1z'/%3E%3C/svg%3E")!important;background-size:13px!important;background-repeat:no-repeat!important;background-position:4px center!important;padding-left:16px}
+#tables :is(.staff-table tr.total,.gap-comparison tfoot tr) :is(th,td,.gap-value){background:var(--surface-2)!important;color:var(--ink)!important}
+:is(h1,h2,h3,h4,.module-summary-head,.card-head,.overtime-role){cursor:default;caret-color:transparent}
+#simulation :is(.overtime-results,.overtime-inputs,.sim-productivity-grid){background:transparent;border:0;box-shadow:none;padding-inline:0}
+#simulation .overtime-result-card{border:0;background:var(--surface-2)}
+#simulation :is(.overtime-result-meta>div,.overtime-needed){background:transparent;border:0;box-shadow:none;padding:.35rem}
+#simulation .sim-good,#simulation .sim-warn{border-radius:.45rem;padding:.18rem .4rem;width:fit-content}
+#simulation .sim-good{background:#dcf6e6;color:#145b35!important}
+#simulation .sim-warn{background:#ffead6;color:#854108!important}
+#simulation :is(#simPO,#simDuration){background:var(--surface-2)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:none!important}
+#simulation .ot-primary-fields label{font-weight:600;font-size:.9375rem;line-height:1.4;font-family:inherit}
+:where(.app,.dialog) :is(button,input,select,summary,textarea):focus:not(:focus-visible){outline:none!important}
+:where(.app,.dialog) :is(button,input,select,summary,textarea):focus-visible{outline:2px solid var(--blue)!important;outline-offset:2px}
+.phone-patterns{display:none}
+#eventView .action-strip{display:flex;justify-content:flex-end}
+#eventView .action-strip>span{display:none}
+#toolbarRequest{display:none}
+#simulation #openOvertimeRequest{display:inline-flex}
+.backdrop{z-index:100}.confirm-backdrop{z-index:110}.toast{z-index:120}
+@media(max-width:700px){
+ .app{padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
+ .planner-toolbar{position:fixed;z-index:30;inset:auto .5rem calc(.5rem + env(safe-area-inset-bottom));display:flex;gap:.35rem;align-items:stretch;padding:.35rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface);box-shadow:var(--shadow)}
+ .planner-toolbar .planner-nav{position:static;transform:none;width:auto;min-width:0;flex:1;margin:0;gap:0;padding:0;border:0;box-shadow:none;background:none}
+ .planner-toolbar .menu-tab{min-width:0;padding:.4rem;font-size:.8125rem}
+ #toolbarRequest{display:inline-flex;max-width:49%;padding:.45rem .65rem;font-size:.8125rem}
+ #eventView .action-strip,#simulation #openOvertimeRequest{display:none}
+ .phone-patterns{display:flex;gap:.25rem;padding:.25rem;background:var(--surface-2);border-radius:.75rem;margin:.5rem 0}
+ .phone-patterns button{flex:1;min-width:0;border:0;border-radius:.5rem;background:transparent;color:var(--muted);padding:.35rem;font-weight:600;font-size:.8rem;line-height:1.3;font-family:inherit;min-height:44px}
+ .phone-patterns button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #0002}
+ .gap-comparison,.gap-comparison tbody,.gap-comparison tfoot{display:revert}
+ .compare-card .gap-comparison thead{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+ .compare-card .gap-comparison tr{display:table-row}
+ .compare-card .gap-comparison .cmp-plan-name,.gap-comparison [data-column]{display:none}
+ .gap-comparison[data-current="Regular-2"] [data-column="Regular-2"]{display:table-cell}
+.gap-comparison[data-current="Regular-3"] [data-column="Regular-3"]{display:table-cell}
+.gap-comparison[data-current="Long-2"] [data-column="Long-2"]{display:table-cell}
+ .gap-comparison .cmp-existing:before,.gap-comparison .cmp-need:before,.gap-comparison .cmp-gap:before{content:none}
+ .compare-card .gap-comparison th,.compare-card .gap-comparison td{padding:.5rem .2rem;font-size:.8125rem}
+ .pattern-stat .daily-total{grid-column:1/-1}
+}
+.target-panel .module-summary p{font-size:.8125rem;line-height:1.5}
+#settingsContent .effective{background:var(--surface-2);color:var(--ink)}
+@media(prefers-color-scheme:light){:root{--green:#10663c}}
+@media(prefers-color-scheme:dark){
+ .module-summary :is(.module-shift-card,.module-target-shift,.module-staff span){background:var(--surface-2);color:var(--ink)}
+}
+@media(prefers-color-scheme:dark){
+ :root{--blue-dark:#155fb7}
+ .app .btn.primary,.dialog .btn.primary,.planner-nav .menu-tab.active{background:#155fb7;color:#fff}
+ .app .card .card-head,.app .card .card-head>span,.app .card .card-info,.app .card .card-info :is(summary,p),.app .module-summary :is(.module-shift-label,.module-target-shift strong),.app .help .help-item,.app .help .help-item>span,.dialog .settings-card h3,.dialog .wa-summary-item,.dialog .wa-reason-box,.dialog .wa-preview-head{background:var(--surface-2);color:var(--ink)}
+ .app .staff-table .role-label{color:var(--ink)}
+ .app .card .staff-table tbody tr td:first-child,.app .card .staff-table .role-icon{background:var(--surface-2);color:var(--ink)}
+ .app .help .help-item small{color:var(--muted)}
+ #simulation :is(.sim-explanation,.sim-available-heading,.sim-available-heading b,.overtime-needed strong){color:var(--ink);background:transparent}
+ .dialog :is(.wa-section-title,.wa-preview h3,.wa-summary-item b,.wa-reason-box b,.wa-tag,#waMessagePreview){color:var(--ink);background:var(--surface-2)}
+ #previewEmail{color-scheme:light;background:white;color:#111}
+}
 </style>
 </head>
 <body>
@@ -894,12 +959,13 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
       </svg></div>
       <h1 class="brand-name">MPP <span>Planner</span></h1>
     </div>
-    <div class="action-row"><button class="btn" id="openExport" type="button">📤 <span>Export</span></button><button class="btn" id="openSettings" type="button">⚙ <span>Pengaturan</span></button></div>
+    <div class="action-row"><button class="btn" id="openExport" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <span>Export</span></button><button class="btn" id="openSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8m4 0h4M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg> <span>Pengaturan</span></button></div>
   </header>
   <div class="planner-toolbar"><nav class="planner-nav" aria-label="Menu perhitungan">
     <button class="menu-tab active" id="menuEvent" type="button" aria-current="page">Event</button>
     <button class="menu-tab" id="menuOvertime" type="button">Lembur</button>
   </nav><button type="button" class="btn primary" id="toolbarRequest">Buat pengajuan</button></div>
+  <p id="menuGreeting" class="menu-greeting">Yuk, cek tim untuk target PO hari ini.</p>
   <section id="eventView" class="planner-view">
     <section class="panel target-panel" aria-label="Target PO">
       <div class="field target-field"><label for="targetPO">Total Target PO</label><input id="targetPO" type="number" min="0" step="1" inputmode="numeric" value="24163"><small class="field-hint" id="targetHint" role="status" hidden>Isi target PO untuk melihat kebutuhan MPP.</small></div>
@@ -909,7 +975,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
       <section id="moduleSummary" class="module-summary" aria-label="Kebutuhan modul" hidden></section>
     </section>
 
-    <div class="action-strip"><button id="createRequest" class="btn primary" type="button">📨 Buat pengajuan</button><span>Rincian kebutuhan bisa langsung disiapkan untuk email.</span></div>
+    <div class="action-strip"><button id="createRequest" class="btn primary" type="button">Buat pengajuan</button><span>Rincian kebutuhan bisa langsung disiapkan untuk email.</span></div>
     <section id="tables" class="tables" aria-label="Kebutuhan tenaga kerja"></section>
     <div class="help"><span class="help-icon" aria-hidden="true">ℹ️</span><div class="help-content"><b class="help-title">Cara baca halaman ini</b><div class="help-grid"><div class="help-item"><i class="input-swatch" aria-hidden="true"></i><span><b>Target PO</b><small>Masukkan jumlah PO yang akan diproses.</small></span></div><div class="help-item"><span class="auto-swatch" aria-hidden="true">↻</span><span><b>Kebutuhan</b><small>Pilih satu pola untuk mengedit angka di kolom Kebutuhan.</small></span></div><div class="help-item"><i class="legend-swatch" aria-hidden="true"></i><span><b>Ubah manual</b><small>Angka Kebutuhan yang sudah diubah ditandai kuning dan berlabel Manual.</small></span></div><div class="help-item"><span class="formula-swatch" aria-hidden="true">−</span><span><b>Freelance</b><small>Kebutuhan dikurangi MPP Existing. Edit MPP Existing langsung di tabel.</small></span></div></div></div></div>
   </section>
@@ -917,9 +983,9 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
     <section id="simulation" aria-label="Simulasi PO tersisa"></section>
   </section>
 </div>
-<div class="backdrop" id="settingsBackdrop" role="presentation"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="dialog-head"><h2 id="settingsTitle">⚙ Pengaturan</h2><button class="close" data-close="settingsBackdrop" aria-label="Tutup pengaturan">×</button></div><div id="settingsContent"></div></section></div>
+<div class="backdrop" id="settingsBackdrop" role="presentation"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="dialog-head"><h2 id="settingsTitle">Pengaturan</h2><button class="close" data-close="settingsBackdrop" aria-label="Tutup pengaturan">×</button></div><div id="settingsContent"></div></section></div>
 <div class="backdrop" id="waBackdrop" role="presentation"><section class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="waTitle"><div class="dialog-head"><h2 id="waTitle">📱 Pengajuan lembur via WhatsApp</h2><button class="close" data-close="waBackdrop" aria-label="Tutup pengajuan WhatsApp">×</button></div><div id="waContent"></div></section></div>
-<div class="backdrop" id="exportBackdrop" role="presentation"><section class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="exportTitle"><div class="dialog-head"><h2 id="exportTitle">📤 Export pengajuan</h2><button class="close" data-close="exportBackdrop" aria-label="Tutup export">×</button></div><div id="exportContent"></div></section></div>
+<div class="backdrop" id="exportBackdrop" role="presentation"><section class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="exportTitle"><div class="dialog-head"><h2 id="exportTitle">Export pengajuan</h2><button class="close" data-close="exportBackdrop" aria-label="Tutup export">×</button></div><div id="exportContent"></div></section></div>
 <div class="backdrop confirm-backdrop" id="settingsConfirmBackdrop" role="presentation"><section class="dialog confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsConfirmTitle"><div class="dialog-head"><h2 id="settingsConfirmTitle">Perubahan belum disimpan</h2></div><p class="confirm-copy">Simpan perubahan sebelum menutup Pengaturan?</p><div class="confirm-actions"><button class="btn" id="keepEditingSettings" type="button">Lanjut mengedit</button><button class="btn" id="discardSettings" type="button">Buang perubahan</button><button class="btn primary" id="saveAndCloseSettings" type="button">Simpan</button></div></section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage"></span><button id="toastAction" type="button" hidden></button></div>
 <script>
@@ -946,6 +1012,7 @@ const planningPatterns = {
  long: { label: "Longshift", shifts: 2, team: "Long" }
 };
 function activePattern() { return planningPatterns[state.planningMode] || planningPatterns.long; }
+function patternTitle(plan){return (plan.team === "Long" ? "Long Shift" : "Regular")+" "+plan.shifts+" shift"}
 function targetPerShift(plan = activePattern()) { return Math.ceil(n(state.target) / plan.shifts); }
 function planSchedule() { return "1 hari · " + activePattern().shifts + " shift"; }
 function modulesForShift(shift,plan=activePattern()){const shiftTarget=targetPerShift(plan),pickerCapacity=roleProd("Picker",shift)*n(state.moduleTeam.Picker);return pickerCapacity>0?roundedNeed(shiftTarget/pickerCapacity):0}
@@ -958,13 +1025,14 @@ function renderModuleSummary(targetShift, regularGap, longGap) {
      <div class="module-shift-top"><b>${regular ? "Regular" : "Long Shift"}</b><span class="module-shift-label">${label}</span></div>
      <div class="module-count"><strong>${fmt(modules)}</strong><span>modul per shift</span></div>
      <div class="module-staff"><span>Picker <b>${fmtPeople(modules*n(state.moduleTeam.Picker))}</b></span><span>Packer <b>${fmtPeople(modules*n(state.moduleTeam.Packer))}</b></span></div>
-     <div class="module-day"><b>${gap > 0 ? "Tambahan " + fmtPeople(gap) + " orang" : "Tim existing cukup"}</b></div>
+     <div class="module-day"><b>${fmtPeople(gap)} freelance per shift</b></div>
    </article>`;
  }
+ const gap = team === "Regular" ? regularGap : longGap;
  const cards = card(team, "Tiap shift", team === "Regular" ? regularGap : longGap);
- return `<div class="module-summary-head"><b>Rekomendasi ${activePattern().label} · ${activePattern().shifts} shift</b><div class="module-target-shift"><span>Target per shift</span><strong>${fmt(targetShift)} PO</strong></div></div>
+ return `<div class="module-summary-head"><b>${patternTitle(activePattern())}</b><div class="module-target-shift"><span>Target per shift</span><strong>${fmt(targetShift)} PO</strong></div></div>
    <div class="module-shifts one-plan">${cards}</div>
-   <details class="team-basis"><summary>Dasar hitung</summary><p>Rekomendasi modul memakai target PO dan produktivitas Picker. Tambahan orang dihitung dari kekurangan tiap posisi di tabel, termasuk perubahan manual. Tabel memakai metode ${state.calculationMode === "module" ? "komposisi modul" : "produktivitas per posisi"}.</p></details>`;
+   <p class="daily-total"><b>${fmtPeople(gap*activePattern().shifts)} penugasan freelance sehari</b> · ${activePattern().shifts} shift × ${fmtPeople(gap)} per shift</p><details class="team-basis module-info"><summary><span aria-hidden="true">ⓘ</span> Apa itu modul?</summary><p>Satu modul adalah satu tim operasional. Jumlah orang per posisi mengikuti komposisi modul di Pengaturan.</p></details><details class="team-basis"><summary>Dasar hitung</summary><p>Rekomendasi modul memakai target PO dan produktivitas Picker. Tambahan orang dihitung dari kekurangan tiap posisi di tabel, termasuk perubahan manual. Tabel memakai metode ${state.calculationMode === "module" ? "komposisi modul" : "produktivitas per posisi"}.</p></details>`;
 }
 function calculated(role,shift,plan=activePattern()){const shiftTarget=targetPerShift(plan);if(state.calculationMode==="module"){const modules=modulesForShift(shift,plan);if(role==="Inbound"||role==="Return"){const inboundRaw=modules*n(state.moduleTeam.Inbound),returnRaw=modules*n(state.moduleTeam.Return),returnWhole=Math.floor(returnRaw+1e-9);return role==="Return"?returnWhole:inboundRaw+(returnRaw-returnWhole)}return modules*n(state.moduleTeam[role])}if(prodRoles.includes(role)){const p=shift==="Regular"?n(state.productivity[role]):longProd(role);if(!p)return 0;return roundedNeed(shiftTarget/p)}return n(state.fixed[shift][role])}
 function manualKey(shift, plan=activePattern()) { return shift==="Regular" && plan===planningPatterns.regular3 ? "Regular3" : shift; }
@@ -980,7 +1048,7 @@ function renderSimulation(){
  const totalMinutes=Math.max(0,Math.round(n(sim.timeTotalMinutes)));
  const timeValue=String(Math.floor(totalMinutes/60)).padStart(2,"0")+":"+String(totalMinutes%60).padStart(2,"0");
  const resultRows=overtimeRows();
- let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2></div><div class="simulation-head-actions"><button id="openOvertimeRequest" class="btn primary" type="button">Buat pengajuan</button><button id="resetSimulation" class="btn" type="button">Reset simulasi</button></div></div>';
+ let out='<div class="panel simulation-panel"><div class="simulation-head"><div><h2>Simulasi PO tersisa</h2></div><div class="simulation-head-actions"><button id="openOvertimeRequest" class="btn primary" type="button">Kirim via WhatsApp</button><button id="resetSimulation" class="btn" type="button">Reset simulasi</button></div></div>';
  out+='<div class="ot-primary-fields">';
  out+='<div class="field"><label for="simPO">Jumlah PO tersisa</label><input id="simPO" data-sim="po" type="number" min="0" step="1" inputmode="numeric" value="'+n(sim.po)+'"></div>';
  out+='<div class="field"><label for="simDuration">Waktu kerja bersih tersisa</label><input id="simDuration" data-sim="duration" type="text" inputmode="text" autocomplete="off" placeholder="02:30" value="'+timeValue+'"><small class="input-hint">Isi jam:menit, misalnya 02:30 untuk 2 jam 30 menit.</small></div>';
@@ -989,7 +1057,7 @@ function renderSimulation(){
  resultRows.forEach(row=>{
   const extraText=row.extra===null?"Belum dapat dihitung":row.extra>0?"+"+fmt(row.extra)+" orang":"Cukup";
   const otText=row.overtime===null?"Belum dapat dihitung":durationLabel(row.overtime);
-  out+='<article class="overtime-result-card"><div class="overtime-role">'+row.role+'</div><div class="overtime-needed"><span>Orang dibutuhkan</span><strong>'+(row.needed===null?"—":fmt(row.needed))+'</strong></div><div class="overtime-result-meta"><div><label for="available'+row.role+'">Orang tersedia</label><input id="available'+row.role+'" aria-label="'+row.role+' tersedia" data-available="'+row.role+'" type="number" min="0" step="1" inputmode="numeric" value="'+row.people+'"></div><div><span>Tambahan orang</span><b data-extra class="'+(row.extra>0?"sim-warn":"sim-good")+'">'+extraText+'</b></div><div><span>Estimasi lembur</span><b data-overtime class="'+(row.overtime>0?"sim-warn":"sim-good")+'">'+otText+'</b></div></div></article>';
+  out+='<article class="overtime-result-card"><div class="overtime-role">'+row.role+'</div><div class="overtime-needed"><span>Orang dibutuhkan</span><strong>'+(row.needed===null?"—":fmt(row.needed))+'</strong></div><div class="overtime-result-meta"><div><label for="available'+row.role+'">Orang tersedia</label><input id="available'+row.role+'" aria-label="'+row.role+' tersedia" data-available="'+row.role+'" type="number" min="0" step="1" inputmode="numeric" value="'+row.people+'"></div><div><span>Tambahan orang</span><b data-extra class="'+(row.extra===null?"":row.extra>0?"sim-warn":"sim-good")+'">'+extraText+'</b></div><div><span>Estimasi lembur</span><b data-overtime class="'+(row.overtime===null?"":row.overtime>0?"sim-warn":"sim-good")+'">'+otText+'</b></div></div></article>';
  });
  out+='</div></section>';
  out+='<section class="overtime-inputs" aria-labelledby="overtimeInputsTitle"><div class="overtime-inputs-head"><h3 id="overtimeInputsTitle">Tim dan produktivitas</h3></div><div class="simulation-controls">';
@@ -1018,9 +1086,9 @@ function renderSimulation(){
      const card=input.closest(".overtime-result-card");
      const extra=card.querySelector("[data-extra]"), overtime=card.querySelector("[data-overtime]");
      extra.textContent=row.extra===null?"Belum dapat dihitung":row.extra>0?"+"+fmt(row.extra)+" orang":"Cukup";
-     extra.className=row.extra>0?"sim-warn":"sim-good";
+     extra.className=row.extra===null?"":row.extra>0?"sim-warn":"sim-good";
      overtime.textContent=row.overtime===null?"Belum dapat dihitung":durationLabel(row.overtime);
-     overtime.className=row.overtime>0?"sim-warn":"sim-good";
+     overtime.className=row.overtime===null?"":row.overtime>0?"sim-warn":"sim-good";
      save();
    });
    input.addEventListener("blur",()=>{
@@ -1104,7 +1172,7 @@ function renderWhatsApp(){
  state.overtimeRequest??={superior:"",date:"",start:"",end:"",reason:""};
  const req=state.overtimeRequest;
  if(!req.superior)req.superior=state.export.superior||"";
- $("#waContent").innerHTML='<h3 class="wa-section-title">Detail pengajuan</h3><div class="wa-form-grid"><div class="field"><label for="waSuperior">Nama superior</label><input id="waSuperior" data-request="superior" type="text" placeholder="Nama atasan" value="'+esc(req.superior)+'"></div><div class="field"><label for="waDateInput">Tanggal lembur</label><input id="waDateInput" data-request="date" type="date" value="'+esc(req.date||"")+'"></div><div class="field"><label for="waStart">Mulai lembur</label><input id="waStart" data-request="start" type="time" value="'+esc(req.start||"")+'"></div><div class="field"><label for="waEnd">Selesai lembur</label><input id="waEnd" data-request="end" type="time" value="'+esc(req.end||"")+'"></div><div class="field wa-wide"><label for="waReason">Alasan lembur</label><textarea id="waReason" data-request="reason" placeholder="Isi alasan lembur di sini">'+esc(req.reason||"")+'</textarea></div></div><section class="wa-preview" aria-label="Pratinjau ringkasan pengajuan"><div class="wa-preview-top"><div><h3>Ringkasan pengajuan lembur</h3><p>Pratinjau ini mengikuti PO, sisa waktu, produktivitas, dan jumlah orang pada simulasi.</p></div><span class="wa-tag">DRAFT PENGAJUAN</span></div><div class="wa-summary"><div class="wa-summary-item"><span>PO tersisa</span><b id="waPO"></b></div><div class="wa-summary-item"><span>Waktu bersih tersedia</span><b id="waTime"></b></div><div class="wa-summary-item"><span>Shift produktivitas</span><b id="waShift"></b></div><div class="wa-summary-item"><span>Tanggal lembur</span><b id="waDate"></b></div><div class="wa-summary-item"><span>Jadwal lembur</span><b id="waSchedule"></b></div></div><div class="wa-table-wrap"><table class="wa-table"><thead><tr><th>Posisi</th><th>Produktivitas</th><th>Dibutuhkan tepat waktu</th><th>Tersedia</th><th>Tambahan</th><th>Estimasi lembur</th></tr></thead><tbody id="waPreviewTable"></tbody></table></div><div class="wa-reason-box"><b>Alasan lembur</b><span id="waReasonPreview"></span></div></section><h3 class="wa-section-title">Pesan WhatsApp</h3><pre class="wa-message" id="waMessagePreview"></pre><div class="wa-actions"><button type="button" class="btn" id="copyOvertimeRequest">📋 Salin teks pengajuan</button><button type="button" class="btn" id="downloadOvertimePng">🖼️ Unduh tabel PNG</button><button type="button" class="btn primary" id="openWhatsApp">📱 Buka WhatsApp</button></div><p class="wa-footnote">WhatsApp akan terbuka dengan draft pesan. Pilih penerima dan kirim setelah detail waktu serta alasan sudah sesuai.</p>';
+ $("#waContent").innerHTML='<h3 class="wa-section-title">Detail pengajuan</h3><div class="wa-form-grid"><div class="field"><label for="waSuperior">Nama superior</label><input id="waSuperior" data-request="superior" type="text" placeholder="Nama atasan" value="'+esc(req.superior)+'"></div><div class="field"><label for="waDateInput">Tanggal lembur</label><input id="waDateInput" data-request="date" type="date" value="'+esc(req.date||"")+'"></div><div class="field"><label for="waStart">Mulai lembur</label><input id="waStart" data-request="start" type="time" value="'+esc(req.start||"")+'"></div><div class="field"><label for="waEnd">Selesai lembur</label><input id="waEnd" data-request="end" type="time" value="'+esc(req.end||"")+'"></div><div class="field wa-wide"><label for="waReason">Alasan lembur</label><textarea id="waReason" data-request="reason" placeholder="Isi alasan lembur di sini">'+esc(req.reason||"")+'</textarea></div></div><section class="wa-preview" aria-label="Pratinjau ringkasan pengajuan"><div class="wa-preview-top"><div><h3>Ringkasan pengajuan lembur</h3><p>Pratinjau ini mengikuti PO, sisa waktu, produktivitas, dan jumlah orang pada simulasi.</p></div><span class="wa-tag">DRAFT PENGAJUAN</span></div><div class="wa-summary"><div class="wa-summary-item"><span>PO tersisa</span><b id="waPO"></b></div><div class="wa-summary-item"><span>Waktu bersih tersedia</span><b id="waTime"></b></div><div class="wa-summary-item"><span>Shift produktivitas</span><b id="waShift"></b></div><div class="wa-summary-item"><span>Tanggal lembur</span><b id="waDate"></b></div><div class="wa-summary-item"><span>Jadwal lembur</span><b id="waSchedule"></b></div></div><div class="wa-table-wrap"><table class="wa-table"><thead><tr><th>Posisi</th><th>Produktivitas</th><th>Dibutuhkan tepat waktu</th><th>Tersedia</th><th>Tambahan</th><th>Estimasi lembur</th></tr></thead><tbody id="waPreviewTable"></tbody></table></div><div class="wa-reason-box"><b>Alasan lembur</b><span id="waReasonPreview"></span></div></section><h3 class="wa-section-title">Pesan WhatsApp</h3><pre class="wa-message" id="waMessagePreview"></pre><div class="wa-actions"><button type="button" class="btn" id="copyOvertimeRequest">📋 Salin teks pengajuan</button><button type="button" class="btn" id="downloadOvertimePng">🖼️ Unduh tabel PNG</button><button type="button" class="btn primary" id="openWhatsApp">Kirim via WhatsApp</button></div><p class="wa-footnote">WhatsApp akan terbuka dengan draft pesan. Pilih penerima dan kirim setelah detail waktu serta alasan sudah sesuai.</p>';
  $("#waContent").querySelectorAll("[data-request]").forEach(el=>el.addEventListener("input",()=>{
   state.overtimeRequest[el.dataset.request]=el.value;save();updateWhatsAppPreview();
  }));
@@ -1144,6 +1212,8 @@ function downloadOvertimePng(){
 }
 function setMenu(view){
  const eventActive=view==="event";
+ $("#menuGreeting").textContent=eventActive?"Yuk, cek tim untuk target PO hari ini.":"Masih ada PO? Cek apakah tim perlu lembur.";
+ $("#toolbarRequest").textContent=eventActive?"Buat pengajuan":"Kirim via WhatsApp";
  $("#eventView").hidden=!eventActive;
  $("#overtimeView").hidden=eventActive;
  $("#menuEvent").classList.toggle("active",eventActive);
@@ -1161,26 +1231,28 @@ function comparisonSummary(keys) {
    const plan = planningPatterns[key];
    const gap = roles.reduce((sum, role) => sum + freelance(role, plan.team, plan), 0);
    return `<article class="pattern-stat ${plan.team === "Long" ? "long" : ""}">
-     <h3>${plan.label} · ${plan.shifts} shift</h3>
-     <div><strong>${fmtPeople(gap)}</strong> orang</div>
+     <h3>${patternTitle(plan)}</h3>
+     <div><strong>${fmtPeople(gap)}</strong> per shift</div><p class="daily-total">${fmtPeople(gap*plan.shifts)} penugasan freelance sehari</p>
      <small>${fmt(targetPerShift(plan))} PO · ${fmtPeople(modulesForShift(plan.team, plan))} modul</small>
    </article>`;
  }).join("");
- return `<h2 class="comparison-title">Tambahan freelance per shift</h2><div class="pattern-stats">${cards}</div>`;
+ return `<h2 class="comparison-title">Tambahan freelance per shift</h2><div class="pattern-stats">${cards}</div><details class="team-basis module-info"><summary><span aria-hidden="true">ⓘ</span> Apa itu modul?</summary><p>Satu modul adalah satu tim operasional. Jumlah orang per posisi mengikuti komposisi modul di Pengaturan.</p></details>`;
 }
 
 function existingInput(role) {
  const step = role === "Inbound" || role === "Return" ? "0.1" : "1";
  return `<input type="number" data-existing="${role}" aria-label="MPP Existing ${role}" min="0" step="${step}" inputmode="${step==="1"?"numeric":"decimal"}" value="${n(state.existing[role])}">`;
 }
+let mobilePatternKey;
 function comparisonTable(keys) {
  const plans = keys.map(key => planningPatterns[key]);
  const tone = p => p.team === "Long" ? "cmp-long" : "cmp-regular";
- const planName = p => p.label + " · " + p.shifts + " shift";
+ if(!keys.includes(mobilePatternKey))mobilePatternKey=keys[0];
+ const planName = patternTitle;
  const totals = plans.map(() => ({need: 0, gap: 0}));
  let existingTotal = 0;
  function pair(p, need, gap, manual=false) {
-   return `<td class="cmp-plan-name ${tone(p)}">${planName(p)}</td><td class="cmp-need">${manual?`<span class="override-number">${fmtPeople(need)}</span><small class="override-label">Manual</small>`:fmtPeople(need)}</td><td class="cmp-gap ${tone(p)}"><span class="gap-value ${gap === 0 ? "zero" : ""}">${fmtPeople(gap)}</span></td>`;
+   return `<td class="cmp-plan-name ${tone(p)}">${planName(p)}</td><td data-column="${p.team}-${p.shifts}" class="cmp-need">${manual?`<span class="override-number">${fmtPeople(need)}</span><small class="override-label">Manual</small>`:fmtPeople(need)}</td><td data-column="${p.team}-${p.shifts}" class="cmp-gap ${tone(p)}"><span class="gap-value ${gap === 0 ? "zero" : ""}">${fmtPeople(gap)}</span></td>`;
  }
  function row(label, existing, pairs) {
    return `<tr><th scope="row">${label}</th><td class="cmp-existing">${roles.includes(label) ? existingInput(label) : fmtPeople(existing)}</td>${pairs}</tr>`;
@@ -1198,18 +1270,24 @@ function comparisonTable(keys) {
    return row(role, existing, pairs);
  }).join("");
  const foot = row("Total per shift", existingTotal, totals.map((t,i) => pair(plans[i],t.need,t.gap)).join(""));
- const headings = plans.map(p => `<th colspan="2" scope="colgroup" class="${tone(p)}">${planName(p)}</th>`).join("");
- const labels = plans.map(p => `<th scope="col">Kebutuhan</th><th scope="col" class="cmp-gap ${tone(p)}">Gap</th>`).join("");
+ const headings = plans.map(p => `<th data-column="${p.team}-${p.shifts}" colspan="2" scope="colgroup" class="${tone(p)}">${planName(p)}</th>`).join("");
+ const labels = plans.map(p => `<th data-column="${p.team}-${p.shifts}" scope="col">Kebutuhan</th><th data-column="${p.team}-${p.shifts}" scope="col" class="cmp-gap ${tone(p)}">Gap</th>`).join("");
  return `<article class="card compare-card"><div class="cmp-heading"><h2>Rincian per posisi <small>/ shift</small></h2></div>
  <p>Gap = tambahan freelance yang dibutuhkan per posisi.</p>
- <table class="gap-comparison" aria-label="Kebutuhan dan gap freelance per shift"><thead><tr><th rowspan="2" scope="col">Posisi</th><th rowspan="2" scope="col">MPP Existing</th>${headings}</tr><tr>${labels}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></article>`;
+ <div class="phone-patterns" role="group" aria-label="Pola yang ditampilkan">${keys.map(k=>`<button type="button" data-mobile-plan="${k}" aria-pressed="${mobilePatternKey===k}">${patternTitle(planningPatterns[k])}</button>`).join("")}</div><table data-current="${planningPatterns[mobilePatternKey].team}-${planningPatterns[mobilePatternKey].shifts}" class="gap-comparison" aria-label="Kebutuhan dan gap freelance per shift"><thead><tr><th rowspan="2" scope="col">Posisi</th><th rowspan="2" scope="col">MPP Existing</th>${headings}</tr><tr>${labels}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></article>`;
 }
 
+$("#tables").addEventListener("click",event=>{
+ const btn=event.target.closest("[data-mobile-plan]");if(!btn)return;
+ mobilePatternKey=btn.dataset.mobilePlan;
+ $("#tables").innerHTML=comparisonTable(selectedPatterns());
+ $("#tables [data-mobile-plan='"+mobilePatternKey+"']").focus({preventScroll:true});
+});
 function render(){
  const selected=selectedPatterns();
  const sum=s=>roles.reduce((a,r)=>a+freelance(r,s),0);const targetShift=targetPerShift();
  const regularGap=sum("Regular"),longGap=sum("Long");
- $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><small>Pilih satu atau beberapa pola.</small><div class="planning-options">${Object.entries(planningPatterns).map(([key,plan])=>`<button type="button" class="planning-option ${selected.includes(key)?"active":""}" data-plan="${key}" aria-pressed="${selected.includes(key)}"><b>${plan.label}</b><small>1 hari · ${plan.shifts} shift</small></button>`).join("")}</div>`;
+ $("#planningChoice").innerHTML=`<span class="planning-label">Pola penyelesaian PO</span><small>Pilih satu atau beberapa pola.</small><div class="planning-options">${Object.entries(planningPatterns).map(([key,plan])=>`<button type="button" class="planning-option ${selected.includes(key)?"active":""}" data-plan="${key}" aria-pressed="${selected.includes(key)}"><span class="plan-check" aria-hidden="true">${selected.includes(key)?"✓":""}</span><b>${patternTitle(plan)}</b></button>`).join("")}</div>`;
  $("#planningChoice").querySelectorAll("[data-plan]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.plan;
  const next=selected.includes(key)?selected.filter(value=>value!==key):[...selected,key];
  if(!next.length){toast("Pilih minimal satu pola");return}
@@ -1298,12 +1376,12 @@ function emailHtml(){
 function renderExport(){
  state.export.shift=activePattern().team;
  const e=state.export,shift=e.shift,title=subject();
- $("#exportContent").innerHTML='<div class="export-fields">'+exportInput("Nama superior","superior",e.superior)+exportInput("Nama event","event",e.event)+exportInput("Bulan & tahun","month",e.month)+exportInput("Lokasi MWH","location",e.location)+'</div><p class="hint">Tabel '+activePattern().label+' · '+planSchedule()+'</p><div class="export-actions"><button class="btn primary export-copy" id="copyBody" type="button">Salin isi email</button><div class="export-secondary"><button class="btn" id="copySubject" type="button">Salin judul email</button><button class="btn" id="downloadCsv" type="button">Unduh Excel / CSV</button></div></div><div class="export-preview-tabs" role="tablist" aria-label="Tampilan isi pengajuan"><button type="button" role="tab" aria-selected="true" aria-controls="previewEmail" id="previewTab">Preview</button><button type="button" role="tab" aria-selected="false" aria-controls="plainEmailTab" id="plainEmailTabButton">Teks email</button></div><div class="export-preview-panel" id="previewEmail" role="tabpanel" aria-labelledby="previewTab">'+emailHtml()+'</div><pre class="export-preview-panel plain-email-panel" id="plainEmailTab" role="tabpanel" aria-labelledby="plainEmailTabButton" hidden>'+esc(bodyText())+'</pre><p class="hint">Salin isi email lalu tempel di badan email. Tabel dan warna ikut terbawa bila aplikasi email mendukung format HTML.</p>';
+ $("#exportContent").innerHTML='<div class="export-fields">'+exportInput("Nama superior","superior",e.superior)+exportInput("Nama event","event",e.event)+exportInput("Bulan & tahun","month",e.month)+exportInput("Lokasi MWH","location",e.location)+'</div><p class="hint">Tabel '+patternTitle(activePattern())+'</p><div class="export-actions"><button class="btn primary export-copy" id="copyBody" type="button">Salin isi email</button><div class="export-secondary"><button class="btn" id="copySubject" type="button">Salin judul email</button><button class="btn" id="downloadCsv" type="button">Unduh Excel / CSV</button></div></div><div class="export-preview-tabs" role="tablist" aria-label="Tampilan isi pengajuan"><button type="button" role="tab" aria-selected="true" aria-controls="previewEmail" id="previewTab">Preview</button><button type="button" role="tab" aria-selected="false" aria-controls="plainEmailTab" id="plainEmailTabButton">Teks email</button></div><div class="export-preview-panel" id="previewEmail" role="tabpanel" aria-labelledby="previewTab">'+emailHtml()+'</div><pre class="export-preview-panel plain-email-panel" id="plainEmailTab" role="tabpanel" aria-labelledby="plainEmailTabButton" hidden>'+esc(bodyText())+'</pre><p class="hint">Salin isi email lalu tempel di badan email. Tabel dan warna ikut terbawa bila aplikasi email mendukung format HTML.</p>';
  if(selectedPatterns().length>1){
    const label=document.createElement("label");
    label.textContent="Pola untuk pengajuan ";
    const select=document.createElement("select");
-   selectedPatterns().forEach(key=>{const p=planningPatterns[key];select.add(new Option(p.label+" · "+p.shifts+" shift",key,false,key===state.planningMode))});
+   selectedPatterns().forEach(key=>{const p=planningPatterns[key];select.add(new Option(patternTitle(p),key,false,key===state.planningMode))});
    select.onchange=()=>{state.planningMode=select.value;save();render()};
    label.append(select);$("#exportContent").prepend(label);
  }
