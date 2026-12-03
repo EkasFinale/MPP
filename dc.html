@@ -6,24 +6,29 @@
 :root{color-scheme:light dark;--bg:#f3f5fa;--card:#fff;--ink:#18263c;--muted:#536378;--line:#d7dfeb;--soft:#edf3fb;--blue:#1259ab;--good:#18623b;--warn:#94470b}
 @media(prefers-color-scheme:dark){:root{--bg:#131820;--card:#202733;--ink:#f0f3f9;--muted:#b8c3d4;--line:#475366;--soft:#283547;--blue:#9ec8ff;--good:#8be0ab;--warn:#ffc486}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:60rem;margin:auto;padding:1rem}header,section,article{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.25rem}header{display:flex;align-items:center;justify-content:space-between}header strong{font-size:1.125rem}header span,a{color:var(--blue)}a{display:inline-flex;align-items:center;min-height:44px}h1{font-size:clamp(1.6rem,4vw,2.25rem);margin:1.5rem 0 .75rem}h2{font-size:1.125rem;margin:0 0 .75rem}section,.results{margin-bottom:1rem}.grid,.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.support{grid-template-columns:repeat(3,minmax(0,1fr))}label{display:grid;align-content:start;gap:.375rem;color:var(--muted);font-size:.875rem;font-weight:600}input{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:.65rem;padding:.5rem .75rem;font:600 1.125rem system-ui}input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.work input{font-size:1.75rem;background:var(--soft)}dl{margin:1rem 0 0}dl div{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line)}dt,p{color:var(--muted)}dd{margin:0;font-weight:700;text-align:right}.good{color:var(--good)}.warn{color:var(--warn)}p{font-size:.875rem;margin:0 0 .75rem}@media(max-width:640px){main{padding:.75rem}.results,.support{grid-template-columns:1fr}.grid{gap:.75rem}header,section,article{padding:1rem}}
+article h3{font-size:.9375rem;margin:1.25rem 0 .25rem;color:var(--blue)}article dl{margin:0}
 </style>
 <main>
 <header><strong>MPP <span>Planner</span> · DC</strong><a href="./index.html">Buka MWH</a></header>
 <h1>Simulasi lembur DC</h1>
-<section class="grid work"><label>Sisa lines<input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
+<section class="grid work"><label>Sisa lines PO<input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
 <div class="results" id="results"></div>
 <section><h2>Personel pendukung</h2><p>Isi jumlah orang yang tersedia. Estimasi lembur dihitung untuk Picker dan Packer.</p><div class="grid support" id="support"></div></section>
 </main>
 <script>
 const byId = id => document.getElementById(id);
 const roles = ['Picker','Packer'];
-const metrics = ['Kebutuhan minimum','Tambahan orang','Estimasi selesai','Estimasi lembur'];
+const metrics = ['Orang dibutuhkan','Tambahan orang','Kapasitas dalam sisa waktu','Waktu penyelesaian','Estimasi lembur'];
+function resultGroup(role,title,start,end){
+ const rows=metrics.slice(start,end).map((label,i)=>'<div><dt>'+label+'</dt><dd id="'+role+(start+i)+'"></dd></div>').join('');
+ return '<h3>'+title+'</h3><dl aria-live="polite">'+rows+'</dl>';
+}
 function field(label,id,value,rate=false){
  return '<label>'+label+'<input type="number" id="'+id+'" min="'+(rate?'0.000001':'0')+'" step="'+(rate?'any':'1')+'" inputmode="'+(rate?'decimal':'numeric')+'" value="'+value+'"></label>';
 }
 for(const role of roles){
  const picker=role==='Picker';
- byId('results').insertAdjacentHTML('beforeend','<article><h2>'+role+'</h2><div class="grid">'+field('Lines/menit per orang',role+'Rate',picker?2:8,true)+field('Orang tersedia',role+'Staff',picker?4:2)+'</div><dl aria-live="polite">'+metrics.map((label,i)=>'<div><dt>'+label+'</dt><dd id="'+role+i+'"></dd></div>').join('')+'</dl></article>');
+ byId('results').insertAdjacentHTML('beforeend','<article><h2>'+role+'</h2><div class="grid">'+field('Lines/menit per orang',role+'Rate',picker?2:8,true)+field('Orang tersedia',role+'Staff',picker?4:2)+'</div>'+resultGroup(role,'Agar selesai tepat waktu',0,2)+resultGroup(role,'Jika tim tetap',2,5)+'</article>');
 }
 for(const role of ['Return','Inbound','Stoker']) byId('support').insertAdjacentHTML('beforeend',field(role,role+'Staff',''));
 const fields=[...document.querySelectorAll('input')];
@@ -44,11 +49,11 @@ function render(){
   const needed=Math.ceil(lines/(rate*minutes)),gap=Math.max(0,needed-staff);
   const elapsed=lines===0?0:staff>0?lines/(rate*staff):Infinity;
   const overtime=Math.max(0,elapsed-minutes);
-  const values=[needed+' orang',gap?gap+' orang':'Cukup',Number.isFinite(elapsed)?duration(elapsed):'Belum ada personel',Number.isFinite(overtime)?duration(overtime):'Belum ada personel'];
+  const values=[needed+' orang',gap?gap+' orang':'Cukup',Math.floor(rate*staff*minutes).toLocaleString('id-ID')+' lines',Number.isFinite(elapsed)?duration(elapsed):'Belum ada personel',Number.isFinite(overtime)?duration(overtime):'Belum ada personel'];
   metrics.forEach((_,i)=>{
    const out=byId(role+i);
    out.textContent=valid?values[i]:i===0?'Lengkapi isian':'—';
-   out.className=valid && (i===1||i===3)?((i===1?gap:overtime)>0?'warn':'good'):'';
+   out.className=valid && (i===1||i===4)?((i===1?gap:overtime)>0?'warn':'good'):'';
   });
  }
 }
