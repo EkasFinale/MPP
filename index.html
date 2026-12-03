@@ -983,6 +983,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 #resetRates{border:0;background:transparent;color:var(--ink);text-decoration:underline;min-height:44px;padding:0;font-size:.875rem}#resetRates:disabled{color:var(--muted);text-decoration:none}
 @media(max-width:700px){#simulation .work-inputs,.ot-team-body{grid-template-columns:minmax(0,1fr)}.po-entry,.time-entry,.ot-team{padding:.75rem}.time-step{grid-template-columns:44px minmax(1.25rem,1fr) 44px}.overtime-result-grid{grid-template-columns:1fr}.time-chips button{padding:.25rem .5rem}}
 @media(prefers-color-scheme:dark){.po-entry{background:#3b3021;color:#ffdda2}.time-entry{background:#192e47;color:#daeaff}}
+.summary-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}.summary-actions .team-basis{margin:0;flex:1 1 8rem}.target-panel .summary-actions #resetManual{margin:0 0 0 auto;width:auto;align-self:flex-start}
 </style>
 </head>
 <body>
@@ -1009,8 +1010,8 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
       <section id="planningChoice" class="planning-choice" aria-label="Pola penyelesaian PO"></section>
 
       <details class="team-basis module-info"><summary><span aria-hidden="true">ⓘ</span> Apa itu modul?</summary><p>Satu modul adalah satu tim operasional. Jumlah orang per posisi mengikuti komposisi modul di Pengaturan.</p></details>
-      <button id="resetManual" class="btn" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.6 7M3 4v6h6"/></svg>Reset ubahan manual</button>
-      <section id="moduleSummary" class="module-summary" aria-label="Kebutuhan modul" hidden></section>
+      
+      <section id="moduleSummary" class="module-summary" aria-label="Kebutuhan modul"><div id="summaryContent"></div><div class="summary-actions"><details class="team-basis"><summary>Dasar hitung</summary><p>Rekomendasi modul memakai target PO dan produktivitas Picker. Tambahan orang dihitung dari kekurangan tiap posisi di tabel, termasuk perubahan manual. Tabel memakai metode <span id="basisMethod"></span>.</p></details><button id="resetManual" class="btn" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.6 7M3 4v6h6"/></svg>Reset ubahan manual</button></div></section>
     </section>
 
     <div class="action-strip"><button id="createRequest" class="btn primary" type="button">Buat pengajuan</button><span>Rincian kebutuhan bisa langsung disiapkan untuk email.</span></div>
@@ -1070,7 +1071,7 @@ function renderModuleSummary(targetShift, regularGap, longGap) {
  const cards = card(team, "Tiap shift", team === "Regular" ? regularGap : longGap);
  return `<div class="module-summary-head"><b>${patternTitle(activePattern())}</b><div class="module-target-shift"><span>Target per shift</span><strong>${fmt(targetShift)} PO</strong></div></div>
    <div class="module-shifts one-plan">${cards}</div>
-   <p class="daily-total"><b>${fmtPeople(gap*activePattern().shifts)} penugasan freelance sehari</b> · ${activePattern().shifts} shift × ${fmtPeople(gap)} per shift</p><details class="team-basis"><summary>Dasar hitung</summary><p>Rekomendasi modul memakai target PO dan produktivitas Picker. Tambahan orang dihitung dari kekurangan tiap posisi di tabel, termasuk perubahan manual. Tabel memakai metode ${state.calculationMode === "module" ? "komposisi modul" : "produktivitas per posisi"}.</p></details>`;
+   <p class="daily-total"><b>${fmtPeople(gap*activePattern().shifts)} penugasan freelance sehari</b> · ${activePattern().shifts} shift × ${fmtPeople(gap)} per shift</p>`;
 }
 function calculated(role,shift,plan=activePattern()){const shiftTarget=targetPerShift(plan);if(state.calculationMode==="module"){const modules=modulesForShift(shift,plan);if(role==="Inbound"||role==="Return"){const inboundRaw=modules*n(state.moduleTeam.Inbound),returnRaw=modules*n(state.moduleTeam.Return),returnWhole=Math.floor(returnRaw+1e-9);return role==="Return"?returnWhole:inboundRaw+(returnRaw-returnWhole)}return modules*n(state.moduleTeam[role])}if(prodRoles.includes(role)){const p=shift==="Regular"?n(state.productivity[role]):longProd(role);if(!p)return 0;return roundedNeed(shiftTarget/p)}return n(state.fixed[shift][role])}
 function manualKey(shift, plan=activePattern()) { return shift==="Regular" && plan===planningPatterns.regular3 ? "Regular3" : shift; }
@@ -1342,7 +1343,7 @@ function render(){
  state.comparisonPlans=next;
  if(!next.includes(state.planningMode))state.planningMode=next[0];
  save();render();$("#planningChoice [data-plan='"+key+"']").focus({preventScroll:true})}))
- const moduleSummary=$("#moduleSummary");moduleSummary.hidden=n(state.target)<=0;moduleSummary.innerHTML=selected.length>1 ? comparisonSummary(selected) : renderModuleSummary(targetShift,regularGap,longGap);moduleSummary.setAttribute("aria-label",selected.length>1?"Perbandingan tim":"Kebutuhan modul")
+ const moduleSummary=$("#moduleSummary");const summaryContent=$("#summaryContent");summaryContent.hidden=n(state.target)<=0;moduleSummary.querySelector(".team-basis").hidden=summaryContent.hidden || selected.length>1;$("#basisMethod").textContent=state.calculationMode === "module" ? "komposisi modul" : "produktivitas per posisi";summaryContent.innerHTML=selected.length>1 ? comparisonSummary(selected) : renderModuleSummary(targetShift,regularGap,longGap);moduleSummary.setAttribute("aria-label",selected.length>1?"Perbandingan tim":"Kebutuhan modul")
  const targetInput=$("#targetPO");
  if(document.activeElement!==targetInput)targetInput.value=state.target;
  $("#targetHint").hidden=!(targetInput.value===""||n(targetInput.value)===0);
