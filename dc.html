@@ -22,6 +22,7 @@ header{justify-content:flex-start;gap:1rem}
 #openDcSettings,.sheet-head button,.save-settings{min-height:44px;border:1px solid var(--line);border-radius:.7rem;background:var(--card);color:var(--ink);padding:.5rem .8rem;font:600 .875rem system-ui;cursor:pointer}
 #dcSettings{width:min(36rem,calc(100% - 1rem));max-height:88vh;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:1rem;padding:1.25rem}
 #dcSettings::backdrop{background:#101d3359}.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.sheet-head h2{margin:0}#dcSettings fieldset{margin:1rem 0;padding:1rem 0 0;border:0;border-top:1px solid var(--line)}#dcSettings legend{font-weight:700;padding:0 .4rem 0 0}#effectiveTime{margin:.75rem 0 0;font-weight:bold;color:var(--blue)}#dcSettings .save-settings{width:100%;background:#165cb6;color:white;border:0}@media(max-width:560px){#dcSettings{margin:auto auto 0;width:100%;max-width:100%;border-radius:1rem 1rem 0 0;padding-bottom:max(1rem,env(safe-area-inset-bottom))}header{gap:.375rem;flex-wrap:wrap}}
+@media(max-width:560px){.staff-table{table-layout:fixed;width:100%;font-size:.75rem}.staff-table th:first-child{width:22%;overflow-wrap:anywhere}.staff-table thead th{overflow-wrap:anywhere}.staff-table th:last-child{width:10%}.staff-table input{width:100%;max-width:3rem}}
 </style>
 <main>
 <header><strong>MPP <span>Planner</span></strong><details class="workspace-picker"><summary aria-label="Pilih operasi, saat ini DC">DC <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><nav aria-label="Pilih operasi"><a href="./index.html">MWH</a><a href="./dc.html" aria-current="page">DC</a></nav></details><button type="button" id="openDcSettings">Pengaturan</button></header>
@@ -29,8 +30,8 @@ header{justify-content:flex-start;gap:1rem}
 <nav class="mode-nav" aria-label="Menu DC"><a href="#regular" id="regularLink">MPP Regular</a><a href="#lembur" id="overtimeLink">Lembur</a></nav>
 <div id="regularPanel"><h1>MPP Regular DC</h1>
 <section class="work grid"><label>Target lines PO per shift<input id="regularLines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Waktu efektif per shift (menit)<input id="regularMinutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
-<section><h2>Kebutuhan per shift</h2><p>Picker dan Packer dihitung dari lines per menit per orang. Isi kebutuhan posisi pendukung sesuai rencana shift.</p>
-<table class="staff-table"><thead><tr><th>Posisi</th><th>Kebutuhan</th><th>Tersedia</th><th>Tambahan</th></tr></thead><tbody id="regularRows"></tbody><tfoot><tr><th>Total</th><td id="needTotal"></td><td id="haveTotal"></td><td id="gapTotal"></td></tr></tfoot></table><p id="totalHint"></p></section>
+<section><h2>Kebutuhan per shift</h2><p>Picker dan Packer dihitung dari lines per menit per orang. Isi kebutuhan posisi pendukung dan personel yang tersedia. GAP menunjukkan kekurangan setelah PKWT dan freelance dihitung.</p>
+<table class="staff-table"><thead><tr><th>Posisi</th><th>Kebutuhan</th><th>MPP Existing<br>(PKWT)</th><th>Freelance</th><th>GAP</th></tr></thead><tbody id="regularRows"></tbody><tfoot><tr><th>Total</th><td id="needTotal"></td><td id="haveTotal"></td><td id="freelanceTotal"></td><td id="gapTotal"></td></tr></tfoot></table><p id="totalHint"></p></section>
 <section><h2>Produktivitas per orang</h2><div class="grid" id="regularRates"></div></section></div>
 <div id="overtimePanel" hidden><h1>Simulasi lembur DC</h1>
 <section class="grid work"><label>Sisa lines PO<input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
@@ -39,7 +40,7 @@ header{justify-content:flex-start;gap:1rem}
 </div><dialog id="dcSettings" aria-labelledby="settingsTitle"><form id="settingsForm">
 <div class="sheet-head"><h2 id="settingsTitle">Pengaturan DC</h2><button type="button" id="closeSettings" aria-label="Tutup pengaturan">Tutup</button></div>
 <fieldset><legend>Baseline produktivitas</legend><div class="grid" id="baselineRates"></div></fieldset>
-<fieldset><legend>MPP existing per shift</legend><div class="grid" id="baselineTeam"></div></fieldset>
+<fieldset><legend>MPP Existing (PKWT) per shift</legend><div class="grid" id="baselineTeam"></div></fieldset>
 <fieldset><legend>Jam kerja per shift</legend><div class="grid" id="workSchedule"></div><p id="effectiveTime" aria-live="polite"></p></fieldset>
 <p>Perubahan produktivitas dan MPP existing diterapkan ke Regular dan Lembur. Jam efektif diperbarui di Regular.</p>
 <button type="submit" class="save-settings">Simpan perubahan</button></form></dialog>
@@ -59,18 +60,19 @@ for(const role of roles){
  const picker=role==='Picker';
  byId('results').insertAdjacentHTML('beforeend','<article><h2>'+role+'</h2><div class="grid">'+field('Lines/menit per orang',role+'Rate',picker?2:8,true)+field('Orang tersedia',role+'Staff',picker?4:2)+'</div>'+resultGroup(role,'Agar selesai tepat waktu',0,2)+resultGroup(role,'Jika tim tetap',2,5)+'</article>');
 }
-for(const role of ['Return','Inbound','Stoker']) byId('support').insertAdjacentHTML('beforeend',field(role,role+'Staff',''));
-const supportRoles=['Return','Inbound','Stoker'];
+const supportRoles=['Return','Inbound','Stoker','Koordinator'];
+for(const role of supportRoles) byId('support').insertAdjacentHTML('beforeend',field(role,role+'Staff',''));
+
 const allRoles=[...roles,...supportRoles];
 for(const role of roles){
  byId('regularRates').insertAdjacentHTML('beforeend',field(role+' (lines/menit)',role+'RegularRate',role==='Picker'?2:8,true));
 }
-function countInput(id,label){
+function countInput(id,label,value=''){
  return '<input type="number" min="0" step="1" inputmode="numeric" id="'+id+'" aria-label="'+label+'" placeholder="—">';
 }
 for(const role of allRoles){
- const need=roles.includes(role)?'<output id="'+role+'Need"></output>':countInput(role+'Need','Kebutuhan '+role);
- byId('regularRows').insertAdjacentHTML('beforeend','<tr><th scope="row">'+role+'</th><td>'+need+'</td><td>'+countInput(role+'Available','Tersedia '+role)+'</td><td id="'+role+'Gap"></td></tr>');
+ const need=roles.includes(role)?'<output id="'+role+'Need"></output>':countInput(role+'Need','Kebutuhan '+role,role==='Koordinator'?1:'');
+ byId('regularRows').insertAdjacentHTML('beforeend','<tr><th scope="row">'+role+'</th><td>'+need+'</td><td>'+countInput(role+'Available','MPP Existing (PKWT) '+role)+'</td><td>'+countInput(role+'Freelance','Freelance tersedia '+role,0)+'</td><td id="'+role+'Gap"></td></tr>');
 }
 const fields=[...byId('overtimePanel').querySelectorAll('input')];
 const regularFields=[...byId('regularPanel').querySelectorAll('input')];
@@ -94,7 +96,7 @@ function readNumber(id){
 }
 function regularRender(){
  const lines=readNumber('regularLines'),minutes=readNumber('regularMinutes');
- const needs=[],available=[],gaps=[];
+ const needs=[],available=[],freelancers=[],gaps=[];
  for(const role of allRoles){
   let need;
   if(roles.includes(role)){
@@ -103,12 +105,13 @@ function regularRender(){
    byId(role+'Need').textContent=need??'—';
   }else need=readNumber(role+'Need');
   const have=readNumber(role+'Available');
-  const gap=need!==null && have!==null?Math.max(0,need-have):null;
+  const freelance=readNumber(role+'Freelance');
+  const gap=need!==null && have!==null && freelance!==null?Math.max(0,need-have-freelance):null;
   byId(role+'Gap').textContent=gap??'—';
   byId(role+'Gap').className=gap===null?'':gap?'warn':'good';
-  needs.push(need);available.push(have);gaps.push(gap);
+  needs.push(need);available.push(have);freelancers.push(freelance);gaps.push(gap);
  }
- for(const [id,values] of [['needTotal',needs],['haveTotal',available],['gapTotal',gaps]]){
+ for(const [id,values] of [['needTotal',needs],['haveTotal',available],['freelanceTotal',freelancers],['gapTotal',gaps]]){
   byId(id).textContent=values.includes(null)?'—':values.reduce((a,b)=>a+b,0);
  }
  byId('totalHint').textContent=gaps.includes(null)?'Lengkapi posisi untuk melihat total tim. Isi 0 jika posisi tidak digunakan.':'';
