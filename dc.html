@@ -68,7 +68,7 @@ for(const role of roles){
  byId('regularRates').insertAdjacentHTML('beforeend',field(role+' (lines/menit)',role+'RegularRate',role==='Picker'?2:8,true));
 }
 function countInput(id,label,value=''){
- return '<input type="number" min="0" step="1" inputmode="numeric" id="'+id+'" aria-label="'+label+'" placeholder="—">';
+ return '<input type="number" min="0" step="1" inputmode="numeric" id="'+id+'" aria-label="'+label+'" placeholder="—" value="'+value+'">';
 }
 for(const role of allRoles){
  const need=roles.includes(role)?'<output id="'+role+'Need"></output>':countInput(role+'Need','Kebutuhan '+role,role==='Koordinator'?1:'');
