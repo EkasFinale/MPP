@@ -19,9 +19,12 @@ article h3{font-size:.9375rem;margin:1.25rem 0 .25rem;color:var(--blue)}article 
 .workspace-picker :is(summary,a):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 header{justify-content:flex-start;gap:1rem}
 .mode-nav{display:inline-flex;margin-top:1rem;padding:4px;border-radius:.85rem;background:var(--soft)}.mode-nav a{padding:0 1rem;font-weight:650;text-decoration:none;color:var(--muted);border-radius:.65rem}.mode-nav [aria-current]{background:var(--card);color:var(--blue);box-shadow:0 1px 4px #12223822}.staff-table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}.staff-table :is(th,td){padding:.5rem .25rem;border-bottom:1px solid var(--line)}.staff-table th:first-child{text-align:left}.staff-table input{max-width:5rem;text-align:center;font-size:1rem;padding:.25rem}.staff-table tfoot{font-weight:bold;background:var(--soft)}#totalHint:not(:empty){margin:.75rem 0 0}@media(max-width:480px){.staff-table{font-size:.8125rem}.staff-table input{max-width:3.25rem}.staff-table :is(th,td){padding:.5rem .125rem}.work.grid{grid-template-columns:1fr}}
+#openDcSettings,.sheet-head button,.save-settings{min-height:44px;border:1px solid var(--line);border-radius:.7rem;background:var(--card);color:var(--ink);padding:.5rem .8rem;font:600 .875rem system-ui;cursor:pointer}
+#dcSettings{width:min(36rem,calc(100% - 1rem));max-height:88vh;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:1rem;padding:1.25rem}
+#dcSettings::backdrop{background:#101d3359}.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.sheet-head h2{margin:0}#dcSettings fieldset{margin:1rem 0;padding:1rem 0 0;border:0;border-top:1px solid var(--line)}#dcSettings legend{font-weight:700;padding:0 .4rem 0 0}#effectiveTime{margin:.75rem 0 0;font-weight:bold;color:var(--blue)}#dcSettings .save-settings{width:100%;background:#165cb6;color:white;border:0}@media(max-width:560px){#dcSettings{margin:auto auto 0;width:100%;max-width:100%;border-radius:1rem 1rem 0 0;padding-bottom:max(1rem,env(safe-area-inset-bottom))}header{gap:.375rem;flex-wrap:wrap}}
 </style>
 <main>
-<header><strong>MPP <span>Planner</span></strong><details class="workspace-picker"><summary aria-label="Pilih operasi, saat ini DC">DC <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><nav aria-label="Pilih operasi"><a href="./index.html">MWH</a><a href="./dc.html" aria-current="page">DC</a></nav></details></header>
+<header><strong>MPP <span>Planner</span></strong><details class="workspace-picker"><summary aria-label="Pilih operasi, saat ini DC">DC <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><nav aria-label="Pilih operasi"><a href="./index.html">MWH</a><a href="./dc.html" aria-current="page">DC</a></nav></details><button type="button" id="openDcSettings">Pengaturan</button></header>
 
 <nav class="mode-nav" aria-label="Menu DC"><a href="#regular" id="regularLink">MPP Regular</a><a href="#lembur" id="overtimeLink">Lembur</a></nav>
 <div id="regularPanel"><h1>MPP Regular DC</h1>
@@ -33,7 +36,14 @@ header{justify-content:flex-start;gap:1rem}
 <section class="grid work"><label>Sisa lines PO<input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
 <div class="results" id="results"></div>
 <section><h2>Personel pendukung</h2><p>Isi jumlah orang yang tersedia. Estimasi lembur dihitung untuk Picker dan Packer.</p><div class="grid support" id="support"></div></section>
-</div></main>
+</div><dialog id="dcSettings" aria-labelledby="settingsTitle"><form id="settingsForm">
+<div class="sheet-head"><h2 id="settingsTitle">Pengaturan DC</h2><button type="button" id="closeSettings" aria-label="Tutup pengaturan">Tutup</button></div>
+<fieldset><legend>Baseline produktivitas</legend><div class="grid" id="baselineRates"></div></fieldset>
+<fieldset><legend>MPP existing per shift</legend><div class="grid" id="baselineTeam"></div></fieldset>
+<fieldset><legend>Jam kerja per shift</legend><div class="grid" id="workSchedule"></div><p id="effectiveTime" aria-live="polite"></p></fieldset>
+<p>Perubahan produktivitas dan MPP existing diterapkan ke Regular dan Lembur. Jam efektif diperbarui di Regular.</p>
+<button type="submit" class="save-settings">Simpan perubahan</button></form></dialog>
+</main>
 <script>
 const byId = id => document.getElementById(id);
 const roles = ['Picker','Packer'];
@@ -142,6 +152,66 @@ byId('overtimePanel').addEventListener('input',()=>{
  render();
  try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(fields.map(input=>[input.id,input.value]))))}catch{}
 });
+const configKey='mppPlanner.dc.settings.v1';
+const scheduleDefaults={shiftLength:510,meal:60,brief:30,ashar:15,hello:30};
+const scheduleNames={shiftLength:'Durasi shift',meal:'Ishoma',brief:'Briefing',ashar:'Istirahat Ashar',hello:'Hello time'};
+const bindings={};
+for(const role of roles){
+ const key=role+'Baseline';
+ bindings[key]=[role+'RegularRate',role+'Rate'];
+ byId('baselineRates').insertAdjacentHTML('beforeend',field(role+' (lines/menit/orang)',key,'',true));
+ byId(key).required=true;
+}
+for(const role of allRoles){
+ const key=role+'Existing';
+ bindings[key]=[role+'Available',role+'Staff'];
+ byId('baselineTeam').insertAdjacentHTML('beforeend',field(role,key,''));
+ byId(key).required=roles.includes(role);
+}
+for(const [key,value] of Object.entries(scheduleDefaults)){
+ byId('workSchedule').insertAdjacentHTML('beforeend',field(scheduleNames[key]+' (menit)',key,value));
+ byId(key).required=true;
+}
+const baseline={...scheduleDefaults};
+for(const [key,[regular]] of Object.entries(bindings))baseline[key]=byId(regular).value;
+try{
+ const saved=JSON.parse(localStorage.getItem(configKey)||'{}');
+ for(const key of Object.keys(baseline))if(typeof saved?.[key]==='string')baseline[key]=saved[key];
+}catch{}
+function effectiveMinutes(values){
+ return Number(values.shiftLength)-Number(values.meal)-Number(values.brief)-Number(values.ashar)-Number(values.hello);
+}
+function draftSchedule(){
+ return Object.fromEntries(Object.keys(scheduleDefaults).map(key=>[key,byId(key).value]));
+}
+function previewSchedule(){
+ const draft=draftSchedule(),minutes=effectiveMinutes(draft);
+ const complete=Object.values(draft).every(value=>value!=='');
+ byId('shiftLength').setCustomValidity(complete && minutes<=0?'Durasi shift harus lebih besar dari total potongan.':'');
+ byId('effectiveTime').textContent=complete && minutes>0?'Waktu efektif '+minutes+' menit · '+duration(minutes):'Isi durasi dan potongan agar waktu efektif lebih dari 0 menit.';
+}
+const settingsDialog=byId('dcSettings');
+byId('openDcSettings').onclick=()=>{
+ for(const [key,value] of Object.entries(baseline))byId(key).value=value;
+ previewSchedule();
+ settingsDialog.showModal();
+};
+byId('closeSettings').onclick=()=>settingsDialog.close();
+byId('workSchedule').addEventListener('input',previewSchedule);
+byId('settingsForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ const draft=Object.fromEntries(Object.keys(baseline).map(key=>[key,byId(key).value]));
+ for(const [key,ids] of Object.entries(bindings)){
+  if(draft[key]!==String(baseline[key]))for(const id of ids)byId(id).value=draft[key];
+ }
+ if(effectiveMinutes(draft)!==effectiveMinutes(baseline))byId('regularMinutes').value=effectiveMinutes(draft);
+ Object.assign(baseline,draft);
+ try{localStorage.setItem(configKey,JSON.stringify(baseline))}catch{}
+ byId('regularPanel').dispatchEvent(new Event('input'));
+ byId('overtimePanel').dispatchEvent(new Event('input'));
+ settingsDialog.close();
+});
+
 render();
 </script>
 </html>
