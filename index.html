@@ -984,7 +984,17 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 @media(max-width:700px){#simulation .work-inputs,.ot-team-body{grid-template-columns:minmax(0,1fr)}.po-entry,.time-entry,.ot-team{padding:.75rem}.time-step{grid-template-columns:44px minmax(1.25rem,1fr) 44px}.overtime-result-grid{grid-template-columns:1fr}.time-chips button{padding:.25rem .5rem}}
 @media(prefers-color-scheme:dark){.po-entry{background:#3b3021;color:#ffdda2}.time-entry{background:#192e47;color:#daeaff}}
 .summary-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}.summary-actions .team-basis{margin:0;flex:1 1 8rem}.target-panel .summary-actions #resetManual{margin:0 0 0 auto;width:auto;align-self:flex-start}
-.operation-nav{display:inline-flex;gap:4px;margin:.75rem 0 0;padding:4px;border-radius:14px;background:var(--surface-2,#edf2f8)}.operation-nav a{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:0 .75rem;border-radius:10px;font:650 .875rem/1.25 system-ui;color:#34445b;text-decoration:none}.operation-nav a[aria-current]{background:#145fbd;color:white}.operation-nav a:focus-visible{outline:2px solid #2981e8;outline-offset:2px}@media(prefers-color-scheme:dark){.operation-nav{background:#283547}.operation-nav a{color:#f1f6fd}}
+
+
+.workspace-picker{position:relative;flex:none;margin-right:auto;z-index:14;font:600 .875rem/1.3 system-ui;color:var(--ink)}
+.workspace-picker summary{min-height:44px;display:flex;align-items:center;gap:.45rem;padding:0 .65rem;cursor:pointer;list-style:none;border-radius:.6rem}
+.workspace-picker summary::-webkit-details-marker{display:none}
+.workspace-picker summary:hover,.workspace-picker[open] summary{background:var(--surface-2,#edf2f8)}
+.workspace-picker nav{position:absolute;top:100%;left:0;min-width:8rem;padding:.25rem;background:var(--surface,var(--card,#fff));border:1px solid var(--line,#cad4e1);border-radius:.75rem;box-shadow:0 6px 20px #15233724}
+.workspace-picker a{display:flex;align-items:center;justify-content:space-between;padding:0 .75rem;min-height:44px;color:inherit;text-decoration:none;border-radius:.5rem}
+.workspace-picker a[aria-current]::after{content:"✓";color:var(--blue)}
+.workspace-picker :is(summary,a):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.topline{align-items:center;gap:.5rem}.topline .action-row{margin-left:auto}@media(max-width:560px){.topline .action-row .btn{width:44px;min-width:44px;padding:0;justify-content:center}.topline .action-row .btn span{display:none}.topline .action-row svg{display:block}.topline .brand{gap:.375rem}.topline{gap:.25rem}}
 </style>
 </head>
 <body>
@@ -998,9 +1008,9 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
       </svg></div>
       <h1 class="brand-name">MPP <span>Planner</span></h1>
     </div>
-    <div class="action-row"><button class="btn" id="openExport" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <span>Export</span></button><button class="btn" id="openSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8m4 0h4M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg> <span>Pengaturan</span></button></div>
+    <details class="workspace-picker"><summary aria-label="Pilih operasi, saat ini MWH">MWH <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><nav aria-label="Pilih operasi"><a href="./index.html" aria-current="page">MWH</a><a href="./dc.html">DC</a></nav></details><div class="action-row"><button aria-label="Export" class="btn" id="openExport" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <span>Export</span></button><button class="btn" aria-label="Pengaturan" id="openSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8m4 0h4M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg> <span>Pengaturan</span></button></div>
   </header>
-  <nav class="operation-nav" aria-label="Pilih operasi"><a href="./index.html" aria-current="page">MWH</a><a href="./dc.html">DC</a></nav>
+  
   <div class="planner-toolbar"><nav class="planner-nav" aria-label="Menu perhitungan">
     <button class="menu-tab active" id="menuEvent" type="button" aria-current="page">Event</button>
     <button class="menu-tab" id="menuOvertime" type="button">Lembur</button>
