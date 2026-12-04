@@ -29,3 +29,11 @@ nav.switcher [aria-current="page"],.planner-toolbar nav.switcher .menu-tab[aria-
  .app .staff-table .gap{background:#213c32;color:#bef5d8}
  .app .long-shift .staff-table .gap{background:#35314b;color:#eee6ff}
 }
+@media(prefers-color-scheme:dark){
+ body{background-color:#151d2b}
+ #tables .staff-table tr:not(.total) td.gap{background:#213c32;color:#bef5d8}
+ #tables .card.long-shift .staff-table tr:not(.total) td.gap{background:#35314b;color:#eee6ff}
+}
+@media(prefers-color-scheme:dark){
+ .pattern-stats,.gap-comparison{--green:#a5ecc4;--purple:#dfd4ff}
+}
