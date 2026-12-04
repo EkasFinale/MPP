@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="id">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5fa" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#202936" media="(prefers-color-scheme:dark)">
 <title>DC · MPP Planner</title>
 <style>
 :root{color-scheme:light dark;--bg:#f3f5fa;--card:#fff;--ink:#18263c;--muted:#536378;--line:#d7dfeb;--soft:#edf3fb;--blue:#1259ab;--good:#18623b;--warn:#94470b}
@@ -9,14 +12,6 @@
 article h3{font-size:.9375rem;margin:1.25rem 0 .25rem;color:var(--blue)}article dl{margin:0}
 
 
-.workspace-picker{position:relative;flex:none;margin-right:auto;z-index:14;font:600 .875rem/1.3 system-ui;color:var(--ink)}
-.workspace-picker summary{min-height:44px;display:flex;align-items:center;gap:.45rem;padding:0 .65rem;cursor:pointer;list-style:none;border-radius:.6rem}
-.workspace-picker summary::-webkit-details-marker{display:none}
-.workspace-picker summary:hover,.workspace-picker[open] summary{background:var(--surface-2,#edf2f8)}
-.workspace-picker nav{position:absolute;top:100%;left:0;min-width:8rem;padding:.25rem;background:var(--surface,var(--card,#fff));border:1px solid var(--line,#cad4e1);border-radius:.75rem;box-shadow:0 6px 20px #15233724}
-.workspace-picker a{display:flex;align-items:center;justify-content:space-between;padding:0 .75rem;min-height:44px;color:inherit;text-decoration:none;border-radius:.5rem}
-.workspace-picker a[aria-current]::after{content:"✓";color:var(--blue)}
-.workspace-picker :is(summary,a):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 header{justify-content:flex-start;gap:1rem}
 .mode-nav{display:inline-flex;margin-top:1rem;padding:4px;border-radius:.85rem;background:var(--soft)}.mode-nav a{padding:0 1rem;font-weight:650;text-decoration:none;color:var(--muted);border-radius:.65rem}.mode-nav [aria-current]{background:var(--card);color:var(--blue);box-shadow:0 1px 4px #12223822}.staff-table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}.staff-table :is(th,td){padding:.5rem .25rem;border-bottom:1px solid var(--line)}.staff-table th:first-child{text-align:left}.staff-table input{max-width:5rem;text-align:center;font-size:1rem;padding:.25rem}.staff-table tfoot{font-weight:bold;background:var(--soft)}#totalHint:not(:empty){margin:.75rem 0 0}@media(max-width:480px){.staff-table{font-size:.8125rem}.staff-table input{max-width:3.25rem}.staff-table :is(th,td){padding:.5rem .125rem}.work.grid{grid-template-columns:1fr}}
 #openDcSettings,.sheet-head button,.save-settings{min-height:44px;border:1px solid var(--line);border-radius:.7rem;background:var(--card);color:var(--ink);padding:.5rem .8rem;font:600 .875rem system-ui;cursor:pointer}
@@ -24,31 +19,43 @@ header{justify-content:flex-start;gap:1rem}
 #dcSettings::backdrop{background:#101d3359}.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.sheet-head h2{margin:0}#dcSettings fieldset{margin:1rem 0;padding:1rem 0 0;border:0;border-top:1px solid var(--line)}#dcSettings legend{font-weight:700;padding:0 .4rem 0 0}#effectiveTime{margin:.75rem 0 0;font-weight:bold;color:var(--blue)}#dcSettings .save-settings{width:100%;background:#165cb6;color:white;border:0}@media(max-width:560px){#dcSettings{margin:auto auto 0;width:100%;max-width:100%;border-radius:1rem 1rem 0 0;padding-bottom:max(1rem,env(safe-area-inset-bottom))}header{gap:.375rem;flex-wrap:wrap}}
 @media(max-width:560px){.staff-table{table-layout:fixed;width:100%;font-size:.75rem}.staff-table th:first-child{width:22%;overflow-wrap:anywhere}.staff-table thead th{overflow-wrap:anywhere}.staff-table th:last-child{width:10%}.staff-table input{width:100%;max-width:3rem}}
 </style>
-<main>
-<header><strong>MPP <span>Planner</span></strong><details class="workspace-picker"><summary aria-label="Pilih operasi, saat ini DC">DC <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><nav aria-label="Pilih operasi"><a href="./index.html">MWH</a><a href="./dc.html" aria-current="page">DC</a></nav></details><button type="button" id="openDcSettings">Pengaturan</button></header>
+<link rel="stylesheet" href="./shared.css">
+<script src="./shared.js"></script>
+<main class="dc-main">
+<header class="topline planner-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">
+        <g fill="#f4f9ff"><circle cx="29" cy="48" r="5.5"/><rect x="21.7" y="56" width="14.6" height="16" rx="7.3"/>
+        <circle cx="50" cy="42" r="5.5"/><rect x="42.7" y="50" width="14.6" height="22" rx="7.3"/></g>
+        <g fill="#82edba"><circle cx="71" cy="35" r="5.5"/><rect x="63.7" y="43" width="14.6" height="29" rx="7.3"/></g>
+      </svg></div>
+      <strong class="brand-name">MPP <span>Planner</span></strong>
+    </div>
+    <nav class="switcher" aria-label="Lokasi"><a href="./index.html">MWH</a><a href="./dc.html" aria-current="page">DC</a></nav><div class="action-row"><button aria-label="Export" class="btn" id="dcExport" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <span>Export</span></button><button class="btn" aria-label="Pengaturan" id="openDcSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8m4 0h4M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg> <span>Pengaturan</span></button></div>
+  </header>
 
-<nav class="mode-nav" aria-label="Menu DC"><a href="#regular" id="regularLink">MPP Regular</a><a href="#lembur" id="overtimeLink">Lembur</a></nav>
+<div class="dc-toolbar"><nav class="mode-nav switcher" aria-label="Menu DC"><a href="#regular" id="regularLink">Regular</a><a href="#lembur" id="overtimeLink">Lembur</a></nav><button type="button" class="dc-action primary" id="dcRequest">Buat pengajuan</button></div>
 <div id="regularPanel"><h1>MPP Regular DC</h1>
-<section class="work grid"><label>Target lines PO per shift<input id="regularLines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Waktu efektif per shift (menit)<input id="regularMinutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
+<section class="work grid"><label>Target lines per shift<small class="unit-note">Satu line adalah satu baris item dalam pesanan.</small><input id="regularLines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Waktu efektif per shift (menit)<input id="regularMinutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
 <section><h2>Kebutuhan per shift</h2><p>Picker dan Packer dihitung dari lines per menit per orang. Isi kebutuhan posisi pendukung dan personel yang tersedia. GAP menunjukkan kekurangan setelah PKWT dan freelance dihitung.</p>
 <table class="staff-table"><thead><tr><th>Posisi</th><th>Kebutuhan</th><th>MPP Existing<br>(PKWT)</th><th>Freelance</th><th>GAP</th></tr></thead><tbody id="regularRows"></tbody><tfoot><tr><th>Total</th><td id="needTotal"></td><td id="haveTotal"></td><td id="freelanceTotal"></td><td id="gapTotal"></td></tr></tfoot></table><p id="totalHint"></p></section>
 <section><h2>Produktivitas per orang</h2><div class="grid" id="regularRates"></div></section></div>
 <div id="overtimePanel" hidden><h1>Simulasi lembur DC</h1>
-<section class="grid work"><label>Sisa lines PO<input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
+<section class="grid work"><label>Sisa lines<small class="unit-note">Hitung baris item yang belum selesai.</small><input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
 <div class="results" id="results"></div>
 <section><h2>Personel pendukung</h2><p>Isi jumlah orang yang tersedia. Estimasi lembur dihitung untuk Picker dan Packer.</p><div class="grid support" id="support"></div></section>
 </div><dialog id="dcSettings" aria-labelledby="settingsTitle"><form id="settingsForm">
-<div class="sheet-head"><h2 id="settingsTitle">Pengaturan DC</h2><button type="button" id="closeSettings" aria-label="Tutup pengaturan">Tutup</button></div>
+<div class="sheet-head"><h2 id="settingsTitle">Pengaturan DC</h2><button type="button" id="closeSettings" class="close" aria-label="Tutup pengaturan">×</button></div>
 <fieldset><legend>Baseline produktivitas</legend><div class="grid" id="baselineRates"></div></fieldset>
 <fieldset><legend>MPP Existing (PKWT) per shift</legend><div class="grid" id="baselineTeam"></div></fieldset>
 <fieldset><legend>Jam kerja per shift</legend><div class="grid" id="workSchedule"></div><p id="effectiveTime" aria-live="polite"></p></fieldset>
-<p>Perubahan produktivitas dan MPP existing diterapkan ke Regular dan Lembur. Jam efektif diperbarui di Regular.</p>
+<p>Perubahan produktivitas dan MPP Existing diterapkan ke Regular dan Lembur. Jam efektif diperbarui di Regular.</p>
 <button type="submit" class="save-settings">Simpan perubahan</button></form></dialog>
-</main>
+<dialog id="dcShare" class="dc-dialog" aria-labelledby="dcShareTitle"><div class="sheet-head"><h2 id="dcShareTitle"></h2><button type="button" class="close" aria-label="Tutup pengajuan" id="dcShareClose">×</button></div><pre id="dcPreview"></pre><div class="actions"><button type="button" class="dc-action" id="dcCopy">Salin isi pengajuan</button><button type="button" class="dc-action" id="dcExcel">Unduh Excel</button><button type="button" class="dc-action" id="dcCsv">Unduh CSV</button><a class="dc-action primary" id="dcWa" target="_blank" rel="noopener">Buka WhatsApp</a></div><p role="status" id="copyStatus"></p></dialog></main>
 <script>
 const byId = id => document.getElementById(id);
 const roles = ['Picker','Packer'];
-const metrics = ['Orang dibutuhkan','Tambahan orang','Kapasitas dalam sisa waktu','Waktu penyelesaian','Estimasi lembur'];
+const metrics = ['Kebutuhan','Tambahan orang','Kapasitas dalam sisa waktu','Waktu penyelesaian','Estimasi lembur'];
 function resultGroup(role,title,start,end){
  const rows=metrics.slice(start,end).map((label,i)=>'<div><dt>'+label+'</dt><dd id="'+role+(start+i)+'"></dd></div>').join('');
  return '<h3>'+title+'</h3><dl aria-live="polite">'+rows+'</dl>';
@@ -78,12 +85,12 @@ const fields=[...byId('overtimePanel').querySelectorAll('input')];
 const regularFields=[...byId('regularPanel').querySelectorAll('input')];
 const storageKey='mppPlanner.dc.v1';
 try{
- const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+ const saved=JSON.parse(Planner.read(storageKey)||'{}');
  for(const input of fields) if(typeof saved?.[input.id]==='string') input.value=saved[input.id];
 }catch{}
 const regularKey='mppPlanner.dc.regular.v1';
 try{
- const saved=JSON.parse(localStorage.getItem(regularKey)||'{}');
+ const saved=JSON.parse(Planner.read(regularKey)||'{}');
  for(const input of regularFields){
   const seed=input.id.endsWith('Available')?byId(input.id.replace('Available','Staff')):input.id.endsWith('RegularRate')?byId(input.id.replace('RegularRate','Rate')):null;
   if(typeof saved?.[input.id]==='string')input.value=saved[input.id];
@@ -118,6 +125,7 @@ function regularRender(){
 }
 function showMode(){
  const overtime=location.hash==='#lembur';
+ byId('dcRequest').textContent=overtime?'Kirim via WhatsApp':'Buat pengajuan';
  byId('regularPanel').hidden=overtime;
  byId('overtimePanel').hidden=!overtime;
  for(const [id,active] of [['regularLink',!overtime],['overtimeLink',overtime]]){
@@ -178,7 +186,7 @@ for(const [key,value] of Object.entries(scheduleDefaults)){
 const baseline={...scheduleDefaults};
 for(const [key,[regular]] of Object.entries(bindings))baseline[key]=byId(regular).value;
 try{
- const saved=JSON.parse(localStorage.getItem(configKey)||'{}');
+ const saved=JSON.parse(Planner.read(configKey)||'{}');
  for(const key of Object.keys(baseline))if(typeof saved?.[key]==='string')baseline[key]=saved[key];
 }catch{}
 function effectiveMinutes(values){
@@ -209,12 +217,66 @@ byId('settingsForm').addEventListener('submit',event=>{
  }
  if(effectiveMinutes(draft)!==effectiveMinutes(baseline))byId('regularMinutes').value=effectiveMinutes(draft);
  Object.assign(baseline,draft);
- try{localStorage.setItem(configKey,JSON.stringify(baseline))}catch{}
+ try{Planner.write(configKey,baseline)}catch{}
  byId('regularPanel').dispatchEvent(new Event('input'));
  byId('overtimePanel').dispatchEvent(new Event('input'));
  settingsDialog.close();
 });
+function shareRows(overtime){
+ if(overtime){
+  const rows=[['Posisi','Lines/menit/orang','Orang tersedia',...metrics]];
+  for(const role of roles)rows.push([role,byId(role+'Rate').value,byId(role+'Staff').value,...metrics.map((_,i)=>byId(role+i).textContent)]);
+  return rows;
+ }
+ const rows=[['Posisi','Kebutuhan','MPP Existing (PKWT)','Freelance tersedia','GAP']];
+ for(const row of byId('regularPanel').querySelectorAll('tbody tr,tfoot tr')){
+  rows.push([...row.cells].map(cell=>cell.querySelector('input')?.value || cell.textContent.trim() || '—'));
+ }
+ return rows;
+}
+let exportRows=[];
+function openShare(request){
+ const overtime=!byId('overtimePanel').hidden;
+ const rows=shareRows(overtime);
+ const title=(request?'Pengajuan ':'Ringkasan ')+(overtime?'lembur':'MPP Regular')+' DC';
+ const volume=byId(overtime?'lines':'regularLines').value||'—';
+ const minutes=byId(overtime?'minutes':'regularMinutes').value||'—';
+ const workload=overtime?'Sisa lines':'Target lines per shift';
+ const time=overtime?'Sisa waktu efektif':'Waktu efektif per shift';
+ exportRows=[[workload,volume],[time+' (menit)',minutes],[],...rows];
+ const message=[title,workload+' · '+volume,time+' · '+minutes+' menit','',...rows.slice(1).map(row=>row[0]+'\n'+row.slice(1).map((v,i)=>rows[0][i+1]+' '+(v||'—')).join(' · '))].join('\n');
+ byId('dcPreview').textContent=message;
+ byId('dcShareTitle').textContent=title;
+ byId('dcWa').hidden=!overtime;
+ byId('dcWa').href='https://wa.me/?text='+encodeURIComponent(message);
+ byId('copyStatus').textContent='';
+ byId('dcShare').showModal();
+}
+byId('dcExport').onclick=()=>openShare(false);
+byId('dcRequest').onclick=()=>openShare(true);
+byId('dcShareClose').onclick=()=>byId('dcShare').close();
+byId('dcCopy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(byId('dcPreview').textContent);byId('copyStatus').textContent='Teks tersalin.'}
+ catch{const range=document.createRange();range.selectNodeContents(byId('dcPreview'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);byId('copyStatus').textContent='Teks dipilih. Gunakan perintah Salin.'}
+};
+function downloadDcFile(data,type,extension){
+ const url=URL.createObjectURL(new Blob([data],{type}));
+ const a=document.createElement('a');
+ a.href=url;a.download='MPP-DC-'+(byId('overtimePanel').hidden?'Regular':'Lembur')+'.'+extension;
+ a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+byId('dcExcel').onclick=()=>{
+ const xmlText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const rows=exportRows.map(row=>'<Row>'+row.map(value=>'<Cell><Data ss:Type="'+(/^\d+(?:\.\d+)?$/.test(value)?'Number':'String')+'">'+xmlText(value)+'</Data></Cell>').join('')+'</Row>').join('');
+ const book='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="MPP DC"><Table>'+rows+'</Table></Worksheet></Workbook>';
+ downloadDcFile(book,'application/xml','xml');
+};
+byId('dcCsv').onclick=()=>{
+ const csv=exportRows.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ downloadDcFile('\uFEFF'+csv,'text/csv;charset=utf-8','csv');
+};
 
 render();
 </script>
 </html>
+
