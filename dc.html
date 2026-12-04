@@ -7,11 +7,21 @@
 @media(prefers-color-scheme:dark){:root{--bg:#131820;--card:#202733;--ink:#f0f3f9;--muted:#b8c3d4;--line:#475366;--soft:#283547;--blue:#9ec8ff;--good:#8be0ab;--warn:#ffc486}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:60rem;margin:auto;padding:1rem}header,section,article{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.25rem}header{display:flex;align-items:center;justify-content:space-between}header strong{font-size:1.125rem}header span,a{color:var(--blue)}a{display:inline-flex;align-items:center;min-height:44px}h1{font-size:clamp(1.6rem,4vw,2.25rem);margin:1.5rem 0 .75rem}h2{font-size:1.125rem;margin:0 0 .75rem}section,.results{margin-bottom:1rem}.grid,.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.support{grid-template-columns:repeat(3,minmax(0,1fr))}label{display:grid;align-content:start;gap:.375rem;color:var(--muted);font-size:.875rem;font-weight:600}input{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:.65rem;padding:.5rem .75rem;font:600 1.125rem system-ui}input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.work input{font-size:1.75rem;background:var(--soft)}dl{margin:1rem 0 0}dl div{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line)}dt,p{color:var(--muted)}dd{margin:0;font-weight:700;text-align:right}.good{color:var(--good)}.warn{color:var(--warn)}p{font-size:.875rem;margin:0 0 .75rem}@media(max-width:640px){main{padding:.75rem}.results,.support{grid-template-columns:1fr}.grid{gap:.75rem}header,section,article{padding:1rem}}
 article h3{font-size:.9375rem;margin:1.25rem 0 .25rem;color:var(--blue)}article dl{margin:0}
-.operation-nav{display:inline-flex;gap:4px;margin:.75rem 0 0;padding:4px;border-radius:14px;background:var(--surface-2,#edf2f8)}.operation-nav a{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:0 .75rem;border-radius:10px;font:650 .875rem/1.25 system-ui;color:#34445b;text-decoration:none}.operation-nav a[aria-current]{background:#145fbd;color:white}.operation-nav a:focus-visible{outline:2px solid #2981e8;outline-offset:2px}@media(prefers-color-scheme:dark){.operation-nav{background:#283547}.operation-nav a{color:#f1f6fd}}
+
+
+.workspace-picker{position:relative;flex:none;margin-right:auto;z-index:14;font:600 .875rem/1.3 system-ui;color:var(--ink)}
+.workspace-picker summary{min-height:44px;display:flex;align-items:center;gap:.45rem;padding:0 .65rem;cursor:pointer;list-style:none;border-radius:.6rem}
+.workspace-picker summary::-webkit-details-marker{display:none}
+.workspace-picker summary:hover,.workspace-picker[open] summary{background:var(--surface-2,#edf2f8)}
+.workspace-picker nav{position:absolute;top:100%;left:0;min-width:8rem;padding:.25rem;background:var(--surface,var(--card,#fff));border:1px solid var(--line,#cad4e1);border-radius:.75rem;box-shadow:0 6px 20px #15233724}
+.workspace-picker a{display:flex;align-items:center;justify-content:space-between;padding:0 .75rem;min-height:44px;color:inherit;text-decoration:none;border-radius:.5rem}
+.workspace-picker a[aria-current]::after{content:"✓";color:var(--blue)}
+.workspace-picker :is(summary,a):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{justify-content:flex-start;gap:1rem}
 </style>
 <main>
-<header><strong>MPP <span>Planner</span> · DC</strong></header>
-<nav class="operation-nav" aria-label="Pilih operasi"><a href="./index.html">MWH</a><a href="./dc.html" aria-current="page">DC</a></nav>
+<header><strong>MPP <span>Planner</span></strong><details class="workspace-picker"><summary aria-label="Pilih operasi, saat ini DC">DC <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><nav aria-label="Pilih operasi"><a href="./index.html">MWH</a><a href="./dc.html" aria-current="page">DC</a></nav></details></header>
+
 <h1>Simulasi lembur DC</h1>
 <section class="grid work"><label>Sisa lines PO<input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
 <div class="results" id="results"></div>
