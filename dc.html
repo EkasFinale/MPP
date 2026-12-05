@@ -39,7 +39,7 @@ header{justify-content:flex-start;gap:1rem}
 <div class="dc-overview"><section class="work grid"><label>Target lines per shift<small class="unit-note">Satu line adalah satu baris item dalam pesanan.</small><input id="regularLines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Waktu efektif per shift (menit)<small class="unit-note">Dari Pengaturan, bisa diedit per shift.</small><input id="regularMinutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section><aside class="dc-estimate" aria-label="Ringkasan Picker dan Packer per shift"><h2>Tim per shift</h2><div class="dc-estimate-grid"><div><span>Picker</span><strong id="PickerSummary">—</strong><small id="PickerShortfall"></small></div><div><span>Packer</span><strong id="PackerSummary">—</strong><small id="PackerShortfall"></small></div></div></aside></div>
 <section class="dc-roster"><h2>Kebutuhan per shift</h2><p>GAP adalah kebutuhan yang belum terpenuhi oleh PKWT dan freelance.</p>
 <table class="staff-table"><thead><tr><th>Posisi</th><th>Kebutuhan</th><th>MPP Existing<br>(PKWT)</th><th>Freelance</th><th>GAP</th></tr></thead><tbody id="regularRows"></tbody><tfoot><tr><th>Total</th><td id="needTotal"></td><td id="haveTotal"></td><td id="freelanceTotal"></td><td id="gapTotal"></td></tr></tfoot></table><button class="dc-action" type="button" id="resetRegularNeeds">Kembali ke kebutuhan otomatis</button><p id="totalHint"></p></section>
-<section class="dc-rates"><h2>Produktivitas per orang</h2><div class="grid" id="regularRates"></div></section></div>
+<section class="dc-rates"><h2>Produktivitas per orang</h2><p class="hint">Gunakan koma untuk desimal, misalnya 2,3 lines/menit.</p><div class="grid" id="regularRates"></div></section></div>
 <div id="overtimePanel" hidden><h1>Simulasi lembur DC</h1>
 <section class="grid work"><label>Sisa lines<small class="unit-note">Hitung baris item yang belum selesai.</small><input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
 <div class="results" id="results"></div>
@@ -204,6 +204,22 @@ try{
  const saved=JSON.parse(Planner.read(configKey)||'{}');
  for(const key of Object.keys(baseline))if(typeof saved?.[key]==='string')baseline[key]=saved[key];
 }catch{}
+function displayRate(value){
+ return String(value).replaceAll('.',',');
+}
+for(const input of document.querySelectorAll('input[inputmode="decimal"]')){
+ input.value=displayRate(input.value);
+ input.addEventListener('input',()=>{
+  if(!input.value.includes('.'))return;
+  const start=input.selectionStart,end=input.selectionEnd;
+  input.value=displayRate(input.value);
+  input.setSelectionRange(start,end);
+ });
+}
+for(const role of roles){
+ const key=role+'Baseline';
+ baseline[key]=displayRate(baseline[key]);
+}
 function effectiveMinutes(values){
  return Number(values.shiftLength)-Number(values.meal)-Number(values.brief)-Number(values.ashar)-Number(values.hello);
 }
@@ -240,7 +256,7 @@ byId('settingsForm').addEventListener('submit',event=>{
 function shareRows(overtime){
  if(overtime){
   const rows=[['Posisi','Lines/menit/orang','Orang tersedia',...metrics]];
-  for(const role of roles)rows.push([role,byId(role+'Rate').value,byId(role+'Staff').value,...metrics.map((_,i)=>byId(role+i).textContent)]);
+  for(const role of roles)rows.push([role,byId(role+'Rate').value.replace(',','.'),byId(role+'Staff').value,...metrics.map((_,i)=>byId(role+i).textContent)]);
   return rows;
  }
  const rows=[['Posisi','Kebutuhan','MPP Existing (PKWT)','Freelance tersedia','GAP']];
