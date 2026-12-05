@@ -61,7 +61,7 @@ function resultGroup(role,title,start,end){
  return '<h3>'+title+'</h3><dl aria-live="polite">'+rows+'</dl>';
 }
 function field(label,id,value,rate=false){
- return '<label>'+label+'<input type="number" id="'+id+'" min="'+(rate?'0.000001':'0')+'" step="'+(rate?'any':'1')+'" inputmode="'+(rate?'decimal':'numeric')+'" value="'+value+'"></label>';
+ return '<label>'+label+'<input type="'+(rate?'text':'number')+'" id="'+id+'" '+(rate?'':'min="0" step="1"')+' inputmode="'+(rate?'decimal':'numeric')+'" value="'+value+'"></label>';
 }
 for(const role of roles){
  const picker=role==='Picker';
@@ -108,24 +108,18 @@ function regularRender(){
   let need;
   if(roles.includes(role)){
    const rate=readNumber(role+'RegularRate');
-   need=lines!==null && minutes && rate?Math.ceil(lines/(minutes*rate)):null;
-   byId(role+'Need').textContent=need??'—';
+   const automatic=lines!==null && minutes && rate?Math.ceil(lines/(minutes*rate)):null;
+   need=Object.hasOwn(regularManualNeeds,role)?Number(regularManualNeeds[role]):automatic;
+   byId(role+'Need').value=need??'';
+   byId(role+'Need').classList.toggle('manual',Object.hasOwn(regularManualNeeds,role));
   }else need=readNumber(role+'Need');
-  const have=readNumber(role+'Available');
-  const freelance=readNumber(role+'Freelance');
-  const gap=need!==null && have!==null && freelance!==null?Math.max(0,need-have-freelance):null;
-  byId(role+'Gap').textContent=gap??'—';
-  byId(role+'Gap').className=gap===null?'':gap?'warn':'good';
-  if(roles.includes(role)){
-   byId(role+'Summary').textContent=need===null?'—':need+' orang';
-   byId(role+'Shortfall').textContent=gap===null?'GAP belum lengkap':gap?'Kurang '+gap+' orang':'Tim cukup';
-   byId(role+'Shortfall').className=gap===null?'':gap?'warn':'good';
-  }
-  needs.push(need);available.push(have);freelancers.push(freelance);gaps.push(gap);
+  const have=readNumber(role+'Available'),freelance=readNumber(role+'Freelance');
+  const gap=need!==null&&have!==null&&freelance!==null?Math.max(0,need-have-freelance):null;
+  byId(role+'Gap').textContent=gap??'—';byId(role+'Gap').className=gap===null?'':gap?'warn':'good';
+  if(roles.includes(role)){byId(role+'Summary').textContent=need===null?'—':need+' orang';byId(role+'Shortfall').textContent=gap===null?'GAP belum lengkap':gap?'Kurang '+gap+' orang':'Tim cukup';byId(role+'Shortfall').className=gap===null?'':gap?'warn':'good'}
+  needs.push(need);available.push(have);freelancers.push(freelance);gaps.push(gap)
  }
- for(const [id,values] of [['needTotal',needs],['haveTotal',available],['freelanceTotal',freelancers],['gapTotal',gaps]]){
-  byId(id).textContent=values.includes(null)?'—':values.reduce((a,b)=>a+b,0);
- }
+ for(const [id,values] of [['needTotal',needs],['haveTotal',available],['freelanceTotal',freelancers],['gapTotal',gaps]])byId(id).textContent=values.includes(null)?'—':values.reduce((a,b)=>a+b,0);
  byId('totalHint').textContent=gaps.includes(null)?'Lengkapi posisi untuk melihat total tim. Isi 0 jika posisi tidak digunakan.':'';
 }
 function showMode(){
@@ -147,8 +141,8 @@ function duration(minutes){
 function render(){
  for(const role of roles){
   const inputs=['lines','minutes',role+'Rate',role+'Staff'].map(byId);
-  const valid=inputs.every(input=>input.value!=='' && input.validity.valid);
-  const [lines,minutes,rate,staff]=inputs.map(input=>input.valueAsNumber);
+  const valid=inputs.every(input=>input.value!=='' && Number.isFinite(Number(input.value.replace(',','.'))));
+  const [lines,minutes,rate,staff]=inputs.map(input=>Number(input.value.replace(',','.')));
   const needed=Math.ceil(lines/(rate*minutes)),gap=Math.max(0,needed-staff);
   const elapsed=lines===0?0:staff>0?lines/(rate*staff):Infinity;
   const overtime=Math.max(0,elapsed-minutes);
@@ -160,10 +154,19 @@ function render(){
   });
  }
 }
-byId('regularPanel').addEventListener('input',()=>{
+byId('regularPanel').addEventListener('input',event=>{
+ const role=event.target.dataset.calculatedNeed;
+ if(role){if(event.target.value==='')delete regularManualNeeds[role];else regularManualNeeds[role]=event.target.value}
  regularRender();
- try{localStorage.setItem(regularKey,JSON.stringify(Object.fromEntries(regularFields.map(input=>[input.id,input.value]))))}catch{}
+ try{
+  const values=Object.fromEntries(regularFields.filter(input=>!input.hasAttribute('data-calculated-need')).map(input=>[input.id,input.value]));
+  values.manualNeeds=regularManualNeeds;localStorage.setItem(regularKey,JSON.stringify(values))
+ }catch{}
 });
+byId('resetRegularNeeds').onclick=()=>{
+ regularManualNeeds={};regularRender();
+ try{const values=Object.fromEntries(regularFields.filter(input=>!input.hasAttribute('data-calculated-need')).map(input=>[input.id,input.value]));values.manualNeeds={};localStorage.setItem(regularKey,JSON.stringify(values))}catch{}
+};
 byId('overtimePanel').addEventListener('input',()=>{
  render();
  try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(fields.map(input=>[input.id,input.value]))))}catch{}
