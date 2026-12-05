@@ -991,6 +991,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 
 .topline{align-items:center;gap:.5rem}.topline .action-row{margin-left:auto}@media(max-width:560px){.topline .action-row .btn{width:44px;min-width:44px;padding:0;justify-content:center}.topline .action-row .btn span{display:none}.topline .action-row svg{display:block}.topline .brand{gap:.375rem}.topline{gap:.25rem}}
 .shift-pair,.shift-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.shift-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr))}.shift-plan label{display:grid;gap:.35rem;font-weight:650}.shift-plan input{width:100%;min-width:0;min-height:44px}.shift-entry{padding:1rem;background:var(--surface-2);border-radius:.875rem}.shift-plan :is(.shift-entry,.overtime-result-card) p{font-size:.875rem;margin:.5rem 0}.shift-plan .overtime-results{margin-top:1rem}.shift-plan .overtime-needed strong{font-size:1.2rem}.shift-plan .simulation-head{flex-wrap:wrap}@media(max-width:700px){.shift-pair{grid-template-columns:1fr}}
+.record-clock{border:0;padding:0;margin:0;min-width:0}.record-clock legend{font-weight:650;margin-bottom:.5rem}.record-clock select{width:auto;min-height:44px;min-width:4rem;font-size:1.125rem;font-variant-numeric:tabular-nums}.record-clock span{margin:0 .375rem}
 </style>
 <link rel="stylesheet" href="./shared.css">
 <script src="./shared.js"></script>
@@ -1135,11 +1136,17 @@ function simModeNav(two){
 function bindSimMode(root){
  root.querySelectorAll("[data-sim-mode]").forEach(b=>b.onclick=()=>{state.simulation.method=b.dataset.simMode;save();renderSimulation()});
 }
+function clockOptions(count,selected){
+ return Array.from({length:count},(_,i)=>{
+  const value=String(i).padStart(2,"0");
+  return '<option value="'+value+'"'+(value===selected?' selected':'')+'>'+value+'</option>';
+ }).join("");
+}
 function renderTwoShifts(root){
  const sim=state.simulation,p=shiftPlan();
  const field=(key,label,value)=>'<label>'+label+'<input type="number" min="0" step="1" inputmode="numeric" data-plan-field="'+key+'" value="'+n(value)+'"></label>';
  const shiftCard=(index,schedule,prefix)=>'<section class="shift-entry"><h3>Shift '+index+' · '+schedule+'</h3><p data-window="'+index+'"></p><div class="shift-fields">'+["Picker","Packer"].map(role=>field(prefix+role,role,p[prefix+role])).join("")+field("break"+index,"Sisa jeda (menit)",p["break"+index])+'</div></section>';
- root.innerHTML='<div class="panel simulation-panel shift-plan"><div class="simulation-head"><h2>Lembur per shift</h2>'+simModeNav(true)+'</div><div class="work-inputs"><div class="po-entry">'+field("po","Jumlah PO tersisa",sim.po)+'</div><div class="time-entry"><label>Jam pencatatan<input type="time" id="shiftAsOf" value="'+esc(p.at)+'"></label></div></div><div class="shift-pair">'+shiftCard(1,"07.00–16.00","first")+shiftCard(2,"13.00–22.00","second")+'</div><section class="overtime-results"><h3>Target selesai pukul 22.00</h3><p>Tambahan orang mengikuti sisa waktu efektif Shift 2. Estimasi lembur memakai tim yang lanjut, jika tidak ada tambahan.</p><div id="shiftResults" class="shift-pair" aria-live="polite"></div></section><details class="team-basis"><summary>Tim lembur dan dasar hitung</summary><p>Awalnya tim lembur mengikuti jumlah orang Shift 2. Sesuaikan jika hanya sebagian yang lanjut. Laju kerja memakai produktivitas Regular per jam efektif. Estimasi dihitung per proses dan mengasumsikan pekerjaan siap diproses.</p><div class="shift-fields">'+["Picker","Packer"].map(role=>'<label>'+role+' yang lanjut<input data-stay="'+role+'" type="number" min="0" step="1" inputmode="numeric" value="'+(p["stay"+role]??"")+'" placeholder="Ikuti Shift 2"></label>').join("")+'</div></details></div>';
+ root.innerHTML='<div class="panel simulation-panel shift-plan"><div class="simulation-head"><h2>Lembur per shift</h2>'+simModeNav(true)+'</div><div class="work-inputs"><div class="po-entry">'+field("po","Jumlah PO tersisa",sim.po)+'</div><div class="time-entry"><fieldset class="record-clock"><legend>Jam pencatatan</legend><select id="recordHour" aria-label="Jam pencatatan, jam">'+clockOptions(24,p.at.slice(0,2))+'</select><span aria-hidden="true">:</span><select id="recordMinute" aria-label="Jam pencatatan, menit">'+clockOptions(60,p.at.slice(3,5))+'</select></fieldset></div></div><div class="shift-pair">'+shiftCard(1,"07.00–16.00","first")+shiftCard(2,"13.00–22.00","second")+'</div><section class="overtime-results"><h3>Target selesai pukul 22.00</h3><p>Tambahan orang mengikuti sisa waktu efektif Shift 2. Estimasi lembur memakai tim yang lanjut, jika tidak ada tambahan.</p><div id="shiftResults" class="shift-pair" aria-live="polite"></div></section><details class="team-basis"><summary>Tim lembur dan dasar hitung</summary><p>Awalnya tim lembur mengikuti jumlah orang Shift 2. Sesuaikan jika hanya sebagian yang lanjut. Laju kerja memakai produktivitas Regular per jam efektif. Estimasi dihitung per proses dan mengasumsikan pekerjaan siap diproses.</p><div class="shift-fields">'+["Picker","Packer"].map(role=>'<label>'+role+' yang lanjut<input data-stay="'+role+'" type="number" min="0" step="1" inputmode="numeric" value="'+(p["stay"+role]??"")+'" placeholder="Ikuti Shift 2"></label>').join("")+'</div></details></div>';
  const refresh=()=>{
   const {m1,m2,at,rows}=shiftProjection();
   [m1,m2].forEach((m,i)=>root.querySelector('[data-window="'+(i+1)+'"]').textContent="Sisa efektif "+durationLabel(m/60));
@@ -1149,17 +1156,19 @@ function renderTwoShifts(root){
    return '<article class="overtime-result-card"><h4>'+r.role+'</h4><div class="overtime-needed"><span>Tambahan Shift 2</span><strong>'+(r.extra===null?'Waktu habis':r.extra===0?'Cukup':'+'+fmt(r.extra)+' orang')+'</strong></div><p>Kebutuhan Shift 2: '+(r.needed===null?'—':fmt(r.needed)+' orang')+' · Tersedia '+fmt(r.people)+'</p><p>Sisa dengan tim saat ini: <b>'+fmt(r.pending)+' PO</b></p><p>Lembur ('+fmt(r.continuing)+' orang): <b>'+(r.overtime===null?'Belum ada kapasitas':durationLabel(r.overtime))+'</b>'+(r.overtime>0?' · selesai '+clock:'')+'</p></article>';
   }).join("");
  };
- root.querySelectorAll('[data-plan-field],[data-stay],#shiftAsOf').forEach(el=>{
+ for(const select of root.querySelectorAll(".record-clock select")){
+  select.onchange=()=>{p.at=$("#recordHour").value+":"+$("#recordMinute").value;save();refresh()};
+ }
+ root.querySelectorAll('[data-plan-field],[data-stay]').forEach(el=>{
   el.oninput=()=>{
    if(el.dataset.stay && el.value===""){delete p["stay"+el.dataset.stay]}
    else if(!el.value||!el.validity.valid){$("#shiftResults").textContent="Lengkapi isian untuk melihat estimasi.";return}
-   else if(el.id==="shiftAsOf")p.at=el.value;
    else if(el.dataset.stay)p["stay"+el.dataset.stay]=el.valueAsNumber;
    else if(el.dataset.planField==="po")sim.po=el.valueAsNumber;
    else p[el.dataset.planField]=el.valueAsNumber;
    save();refresh();
   };
-  el.onblur=()=>{if(!el.dataset.stay && (!el.value||!el.validity.valid)){el.value=el.id==="shiftAsOf"?p.at:el.dataset.planField==="po"?sim.po:p[el.dataset.planField];refresh()}}
+  el.onblur=()=>{if(!el.dataset.stay && (!el.value||!el.validity.valid)){el.value=el.dataset.planField==="po"?sim.po:p[el.dataset.planField];refresh()}}
  });
  bindSimMode(root);refresh();
 }
