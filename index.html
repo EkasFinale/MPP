@@ -1132,12 +1132,12 @@ function shiftWindows(p){
  return {at,deadline,gross:[remainingShiftMinutes(at,first,Math.min(end1,deadline),0),remainingShiftMinutes(at,second,deadline,0)]};
 }
 const shiftBreakTypes={
- breakMin:"Istirahat",prayerMin:"Shalat 1",prayerMin2:"Shalat 2",prayerMin3:"Shalat 3",
+ breakMin:"Istirahat",prayerMin:"Shalat 1",prayerMin2:"Shalat 2",
  helloMin:"Hello Time 1",helloMin2:"Hello Time 2",briefingMin:"Briefing"
 };
 function shiftBreakDuration(key){
  if(key==="helloMin"||key==="helloMin2")return 15;
- if(key==="prayerMin2"||key==="prayerMin3")return n(state.prayerMin);
+ if(key==="prayerMin2")return n(state.prayerMin);
  return n(state[key]);
 }
 function scheduledPause(p,idx){
