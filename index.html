@@ -1173,8 +1173,10 @@ function renderTwoShifts(root){
  };
  for(const select of root.querySelectorAll(".record-clock select")){
   select.onchange=()=>{
+   const oldAt=p.at;
    if(select.dataset.clock){const key=select.dataset.clock;p[key]=[...root.querySelectorAll('[data-clock="'+key+'"]')].map(el=>el.value).join(":")}
    else p.at=$("#recordHour").value+":"+$("#recordMinute").value;
+   if(p.at!==oldAt){p.break1=0;p.break2=0}
    save();refresh()
   };
  }
