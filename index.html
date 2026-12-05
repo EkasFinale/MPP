@@ -992,6 +992,7 @@ input[type=number],.metric-value,.decision-card strong,.module-count strong{font
 .topline{align-items:center;gap:.5rem}.topline .action-row{margin-left:auto}@media(max-width:560px){.topline .action-row .btn{width:44px;min-width:44px;padding:0;justify-content:center}.topline .action-row .btn span{display:none}.topline .action-row svg{display:block}.topline .brand{gap:.375rem}.topline{gap:.25rem}}
 .shift-pair,.shift-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.shift-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr))}.shift-plan label{display:grid;gap:.35rem;font-weight:650}.shift-plan input{width:100%;min-width:0;min-height:44px}.shift-entry{padding:1rem;background:var(--surface-2);border-radius:.875rem}.shift-plan :is(.shift-entry,.overtime-result-card) p{font-size:.875rem;margin:.5rem 0}.shift-plan .overtime-results{margin-top:1rem}.shift-plan .overtime-needed strong{font-size:1.2rem}.shift-plan .simulation-head{flex-wrap:wrap}@media(max-width:700px){.shift-pair{grid-template-columns:1fr}}
 .record-clock{border:0;padding:0;margin:0;min-width:0}.record-clock legend{font-weight:650;margin-bottom:.5rem}.record-clock select{width:auto;min-height:44px;min-width:4rem;font-size:1.125rem;font-variant-numeric:tabular-nums}.record-clock span{margin:0 .375rem}
+.effective-entry{margin:.75rem 0 0;padding:.75rem;border:0;border-radius:.75rem;background:var(--surface)}.effective-entry legend,.shift-plan h5{font-size:.875rem;font-weight:700}.effective-entry small{display:block;margin-top:.5rem;color:var(--muted)}.shift-plan .overtime-result-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.shift-plan h5{margin:.875rem 0 .375rem}.shift-entry .record-clock select{min-width:0}.shift-entry .record-clock{grid-column:1/-1}.shift-entry [data-auto]{margin-top:.5rem}
 </style>
 <link rel="stylesheet" href="./shared.css">
 <script src="./shared.js"></script>
@@ -1110,11 +1111,18 @@ function shiftPlan(){
 function remainingShiftMinutes(at,start,end,pause){
  return Math.max(0,end-Math.max(at,start)-pause);
 }
+function shiftWindows(p){
+ const minutes=value=>Number(value.slice(0,2))*60+Number(value.slice(3,5));
+ const first=minutes(p.start1||"07:00"),second=minutes(p.start2||"13:00");
+ const finish=minutes(p.end1||"16:00"),limit=minutes(p.end2||"22:00");
+ const end1=finish+(finish<first?1440:0),deadline=limit+(limit<second?1440:0);
+ const clock=minutes(p.at),at=clock+(deadline>=1440 && clock<=limit?1440:0);
+ return {at,deadline,gross:[remainingShiftMinutes(at,first,Math.min(end1,deadline),0),remainingShiftMinutes(at,second,deadline,0)]};
+}
 function shiftProjection(){
  const p=shiftPlan(),sim=state.simulation;
- const [hour,minute]=p.at.split(":").map(Number),at=hour*60+minute;
- const m1=remainingShiftMinutes(at,420,960,n(p.break1));
- const m2=remainingShiftMinutes(at,780,1320,n(p.break2));
+ const {at,deadline,gross}=shiftWindows(p);
+ const m1=Math.max(0,gross[0]-n(p.break1)),m2=Math.max(0,gross[1]-n(p.break2));
  const rows=["Picker","Packer"].map(role=>{
   const productivity=n(sim.productivityManual?.Regular?.[role]??state.productivity[role]);
   const rate=productivity/(effectiveHours("Regular")*60);
@@ -1128,7 +1136,7 @@ function shiftProjection(){
   const overtime=pending===0?0:rate*continuing>0?remaining/(rate*continuing*60):null;
   return {role,productivity,people,first,continuing,needed,extra,pending,overtime};
  });
- return {rows,m1,m2,at};
+ return {rows,m1,m2,at,deadline};
 }
 function simModeNav(two){
  return '<nav class="switcher" aria-label="Metode estimasi lembur">'+[["shifts","Per shift"],["duration","Durasi manual"]].map(([key,label])=>'<button type="button" data-sim-mode="'+key+'" '+((key==="shifts")===two?'aria-current="page"':'')+'>'+label+'</button>').join("")+'</nav>';
@@ -1145,19 +1153,45 @@ function clockOptions(count,selected){
 function renderTwoShifts(root){
  const sim=state.simulation,p=shiftPlan();
  const field=(key,label,value)=>'<label>'+label+'<input type="number" min="0" step="1" inputmode="numeric" data-plan-field="'+key+'" value="'+n(value)+'"></label>';
- const shiftCard=(index,schedule,prefix)=>'<section class="shift-entry"><h3>Shift '+index+' · '+schedule+'</h3><p data-window="'+index+'"></p><div class="shift-fields">'+["Picker","Packer"].map(role=>field(prefix+role,role,p[prefix+role])).join("")+field("break"+index,"Sisa jeda (menit)",p["break"+index])+'</div></section>';
- root.innerHTML='<div class="panel simulation-panel shift-plan"><div class="simulation-head"><h2>Lembur per shift</h2>'+simModeNav(true)+'</div><div class="work-inputs"><div class="po-entry">'+field("po","Jumlah PO tersisa",sim.po)+'</div><div class="time-entry"><fieldset class="record-clock"><legend>Jam pencatatan</legend><select id="recordHour" aria-label="Jam pencatatan, jam">'+clockOptions(24,p.at.slice(0,2))+'</select><span aria-hidden="true">:</span><select id="recordMinute" aria-label="Jam pencatatan, menit">'+clockOptions(60,p.at.slice(3,5))+'</select></fieldset></div></div><div class="shift-pair">'+shiftCard(1,"07.00–16.00","first")+shiftCard(2,"13.00–22.00","second")+'</div><section class="overtime-results"><h3>Target selesai pukul 22.00</h3><p>Tambahan orang mengikuti sisa waktu efektif Shift 2. Estimasi lembur memakai tim yang lanjut, jika tidak ada tambahan.</p><div id="shiftResults" class="shift-pair" aria-live="polite"></div></section><details class="team-basis"><summary>Tim lembur dan dasar hitung</summary><p>Awalnya tim lembur mengikuti jumlah orang Shift 2. Sesuaikan jika hanya sebagian yang lanjut. Laju kerja memakai produktivitas Regular per jam efektif. Estimasi dihitung per proses dan mengasumsikan pekerjaan siap diproses.</p><div class="shift-fields">'+["Picker","Packer"].map(role=>'<label>'+role+' yang lanjut<input data-stay="'+role+'" type="number" min="0" step="1" inputmode="numeric" value="'+(p["stay"+role]??"")+'" placeholder="Ikuti Shift 2"></label>').join("")+'</div></details></div>';
+ const clockField=(key,label,value)=>'<fieldset class="record-clock"><legend>'+label+'</legend>'+["Jam","Menit"].map((unit,i)=>'<select aria-label="'+label+' Shift '+key.slice(-1)+', '+unit+'" data-clock="'+key+'">'+clockOptions(i?60:24,value.split(":")[i])+'</select>').join(' : ')+'</fieldset>';
+ const shiftCard=(idx,prefix)=>'<section class="shift-entry"><h3>Shift '+idx+'</h3><div class="shift-fields">'+["Picker","Packer"].map(role=>field(prefix+role,role,p[prefix+role])).join("")+'</div><fieldset class="effective-entry"><legend>Sisa kerja efektif</legend><div class="shift-fields">'+["Jam","Menit"].map(unit=>'<label>'+unit+'<input type="number" min="0" step="1" inputmode="numeric" data-effective="'+idx+'"></label>').join("")+'</div><small data-window="'+idx+'"></small></fieldset><details class="team-basis"><summary>Ubah jadwal shift</summary><div class="shift-fields">'+clockField("start"+idx,"Mulai",p["start"+idx]||(idx===1?"07:00":"13:00"))+clockField("end"+idx,"Selesai",p["end"+idx]||(idx===1?"16:00":"22:00"))+'</div><button type="button" class="btn" data-auto="'+idx+'">Gunakan seluruh sisa waktu</button></details></section>';
+ root.innerHTML='<div class="panel simulation-panel shift-plan"><div class="simulation-head"><h2>Lembur per shift</h2>'+simModeNav(true)+'</div><div class="work-inputs"><div class="po-entry">'+field("po","Jumlah PO tersisa",sim.po)+'</div><div class="time-entry"><fieldset class="record-clock"><legend>Jam pencatatan</legend><select id="recordHour" aria-label="Jam pencatatan, jam">'+clockOptions(24,p.at.slice(0,2))+'</select><span aria-hidden="true">:</span><select id="recordMinute" aria-label="Jam pencatatan, menit">'+clockOptions(60,p.at.slice(3,5))+'</select></fieldset></div></div><div class="shift-pair">'+shiftCard(1,"first")+shiftCard(2,"second")+'</div><section class="overtime-results"><h3>Kebutuhan untuk selesai tepat waktu</h3><p id="shiftDeadline"></p><div id="shiftResults" class="shift-pair" aria-live="polite"></div></section><details class="team-basis"><summary>Tim lembur dan dasar hitung</summary><p>Awalnya tim lembur mengikuti jumlah orang Shift 2. Sesuaikan jika hanya sebagian yang lanjut. Laju kerja memakai produktivitas Regular per jam efektif. Estimasi dihitung per proses dan mengasumsikan pekerjaan siap diproses.</p><div class="shift-fields">'+["Picker","Packer"].map(role=>'<label>'+role+' yang lanjut<input data-stay="'+role+'" type="number" min="0" step="1" inputmode="numeric" value="'+(p["stay"+role]??"")+'" placeholder="Ikuti Shift 2"></label>').join("")+'</div></details></div>';
  const refresh=()=>{
-  const {m1,m2,at,rows}=shiftProjection();
-  [m1,m2].forEach((m,i)=>root.querySelector('[data-window="'+(i+1)+'"]').textContent="Sisa efektif "+durationLabel(m/60));
+  const {m1,m2,at,rows,deadline}=shiftProjection();
+  $("#shiftDeadline").textContent="Batas penyelesaian mengikuti akhir Shift 2 · "+(p.end2||"22:00");
+  [m1,m2].forEach((m,i)=>{
+   const idx=i+1,pair=[...root.querySelectorAll('[data-effective="'+idx+'"]')];
+   if(!pair.includes(document.activeElement)){pair[0].value=Math.floor(m/60);pair[1].value=m%60}
+   root.querySelector('[data-window="'+idx+'"]').textContent="Jadwal "+(p["start"+idx]||(idx===1?"07:00":"13:00"))+"–"+(p["end"+idx]||(idx===1?"16:00":"22:00"))+" · Isi waktu bersih setelah jeda.";
+  });
   $("#shiftResults").innerHTML=rows.map(r=>{
-   const end=r.overtime===null?null:Math.max(at,1320)+Math.ceil(r.overtime*60-1e-9);
+   const end=r.overtime===null?null:Math.max(at,deadline)+Math.ceil(r.overtime*60-1e-9);
    const clock=end===null?"":String(Math.floor(end/60)%24).padStart(2,"0")+"."+String(end%60).padStart(2,"0")+(end>=1440?" (H+"+Math.floor(end/1440)+")":"");
-   return '<article class="overtime-result-card"><h4>'+r.role+'</h4><div class="overtime-needed"><span>Tambahan Shift 2</span><strong>'+(r.extra===null?'Waktu habis':r.extra===0?'Cukup':'+'+fmt(r.extra)+' orang')+'</strong></div><p>Kebutuhan Shift 2: '+(r.needed===null?'—':fmt(r.needed)+' orang')+' · Tersedia '+fmt(r.people)+'</p><p>Sisa dengan tim saat ini: <b>'+fmt(r.pending)+' PO</b></p><p>Lembur ('+fmt(r.continuing)+' orang): <b>'+(r.overtime===null?'Belum ada kapasitas':durationLabel(r.overtime))+'</b>'+(r.overtime>0?' · selesai '+clock:'')+'</p></article>';
+   const cell=(label,value,tone="")=>'<div><span>'+label+'</span><b class="'+tone+'">'+value+'</b></div>';
+   return '<article class="overtime-result-card"><h4>'+r.role+'</h4><div class="overtime-needed"><span>Kebutuhan Shift 2</span><strong>'+(r.needed===null?'—':fmt(r.needed)+' orang')+'</strong></div><div class="overtime-result-meta">'+cell("Tersedia",fmt(r.people)+" orang")+cell("Tambahan agar tepat waktu",r.extra===null?"Tidak terkejar":r.extra?"+"+fmt(r.extra)+" orang":"Cukup",r.extra===0?"sim-good":"sim-warn")+'</div><h5>Jika tim tetap</h5><div class="overtime-result-meta">'+cell("Sisa pekerjaan",fmt(r.pending)+" PO")+cell("Lembur · "+r.continuing+" orang",r.overtime===null?"Belum ada kapasitas":durationLabel(r.overtime),r.overtime===0?"sim-good":"sim-warn")+'</div>'+(r.overtime>0?'<p>Perkiraan selesai <b>'+clock+'</b></p>':'')+'</article>';
   }).join("");
  };
  for(const select of root.querySelectorAll(".record-clock select")){
-  select.onchange=()=>{p.at=$("#recordHour").value+":"+$("#recordMinute").value;save();refresh()};
+  select.onchange=()=>{
+   if(select.dataset.clock){const key=select.dataset.clock;p[key]=[...root.querySelectorAll('[data-clock="'+key+'"]')].map(el=>el.value).join(":")}
+   else p.at=$("#recordHour").value+":"+$("#recordMinute").value;
+   save();refresh()
+  };
+ }
+ for(const idx of [1,2]){
+  const pair=[...root.querySelectorAll('[data-effective="'+idx+'"]')];
+  function commit(){
+   const max=shiftWindows(p).gross[idx-1];
+   const value=Number(pair[0].value)*60+Number(pair[1].value);
+   if(pair.every(el=>el.validity.valid)&&Number.isSafeInteger(value)&&value>=0&&value<=max){
+    p["break"+idx]=max-value;save();refresh();
+   }else $("#shiftResults").textContent="Sisa kerja efektif Shift "+idx+" maksimal "+durationLabel(max/60)+". Sesuaikan waktu atau ubah jadwal shift.";
+  }
+  pair.forEach(el=>{el.oninput=commit;el.onblur=()=>{
+   const m=shiftProjection()["m"+idx];
+   pair[0].value=Math.floor(m/60);pair[1].value=m%60;refresh()
+  }});
+  root.querySelector('[data-auto="'+idx+'"]').onclick=()=>{p["break"+idx]=0;save();refresh()};
  }
  root.querySelectorAll('[data-plan-field],[data-stay]').forEach(el=>{
   el.oninput=()=>{
@@ -1299,7 +1333,7 @@ function overtimeMessage(){
  ];
  if(d.scheduled){
 
-  lines.push("Pencatatan "+shiftPlan().at+" · Target 22.00");
+  lines.push("Pencatatan "+shiftPlan().at+" · Batas penyelesaian "+(shiftPlan().end2||"22:00"));
   for(const r of d.rows)lines.push(r.role+": Shift 1 "+r.first+" orang, Shift 2 "+r.people+" orang; tambahan Shift 2 "+(r.extra??"tidak terkejar")+"; sisa "+r.pending+" PO; lembur dengan "+r.continuing+" orang: "+durationLabel(r.overtime));
  }else d.rows.forEach(r=>lines.push("• "+r.role+": "+(r.needed===null?"belum dapat dihitung":fmt(r.needed)+" orang dibutuhkan")+"; tersedia "+fmt(r.people)+"; "+(r.extra===null?"tambahan belum dapat dihitung":r.extra>0?"tambahan "+fmt(r.extra)+" orang":"jumlah cukup")+"; estimasi lembur "+durationLabel(r.overtime)));
  lines.push("","JADWAL PENGAJUAN","Tanggal: "+d.dateLabel,"Waktu lembur: "+d.schedule,"Alasan: "+d.reason,"","Mohon arahan dan persetujuannya. Terima kasih.");
