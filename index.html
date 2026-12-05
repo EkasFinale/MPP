@@ -1096,6 +1096,17 @@ function requirement(role,shift,plan=activePattern()){
 }
 function freelance(role,shift,plan=activePattern()){return Math.max(0,requirement(role,shift,plan)-n(state.existing[role]))}
 function durationLabel(hours){if(hours===null||!Number.isFinite(hours))return "Tidak dapat dihitung";const minutes=Math.max(0,Math.ceil(hours*60-1e-9));if(minutes===0)return "0 menit";const h=Math.floor(minutes/60),m=minutes%60;return (h?h+" jam":"")+(h&&m?" ":"")+(m?m+" menit":"")}
+function configuredEffectiveBreak(grossMinutes){
+ const scheduled=Math.max(.01,n(state.hoursRegular)*60);
+ const effective=Math.min(scheduled,Math.max(0,effectiveHours("Regular")*60));
+ return Math.max(0,grossMinutes*(1-effective/scheduled));
+}
+function applyConfiguredEffectiveTime(p){
+ const gross=shiftWindows(p).gross;
+ p.break1=configuredEffectiveBreak(gross[0]);
+ p.break2=configuredEffectiveBreak(gross[1]);
+ p.effectiveSettingVersion=1;
+}
 function shiftPlan(){
  const sim=state.simulation;
  if(!sim.twoShifts){
@@ -1106,6 +1117,7 @@ function shiftPlan(){
    sim.twoShifts["second"+role]=Math.max(0,Math.floor(n(state.existing[role])));
   }
  }
+ if(sim.twoShifts.effectiveSettingVersion!==1)applyConfiguredEffectiveTime(sim.twoShifts);
  return sim.twoShifts;
 }
 function remainingShiftMinutes(at,start,end,pause){
@@ -1173,10 +1185,13 @@ function renderTwoShifts(root){
  };
  for(const select of root.querySelectorAll(".record-clock select")){
   select.onchange=()=>{
-   const oldAt=p.at;
-   if(select.dataset.clock){const key=select.dataset.clock;p[key]=[...root.querySelectorAll('[data-clock="'+key+'"]')].map(el=>el.value).join(":")}
-   else p.at=$("#recordHour").value+":"+$("#recordMinute").value;
-   if(p.at!==oldAt){p.break1=0;p.break2=0}
+   if(select.dataset.clock){
+    const key=select.dataset.clock;
+    p[key]=[...root.querySelectorAll('[data-clock="'+key+'"]')].map(el=>el.value).join(":");
+   }else{
+    p.at=$("#recordHour").value+":"+$("#recordMinute").value;
+   }
+   applyConfiguredEffectiveTime(p);
    save();refresh()
   };
  }
