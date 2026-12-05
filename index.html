@@ -1131,7 +1131,15 @@ function shiftWindows(p){
  const clock=minutes(p.at),at=clock+(deadline>=1440 && clock<=limit?1440:0);
  return {at,deadline,gross:[remainingShiftMinutes(at,first,Math.min(end1,deadline),0),remainingShiftMinutes(at,second,deadline,0)]};
 }
-const shiftBreakTypes={breakMin:"Istirahat",prayerMin:"Shalat",helloMin:"Hello time",briefingMin:"Briefing"};
+const shiftBreakTypes={
+ breakMin:"Istirahat",prayerMin:"Shalat 1",prayerMin2:"Shalat 2",prayerMin3:"Shalat 3",
+ helloMin:"Hello Time 1",helloMin2:"Hello Time 2",briefingMin:"Briefing"
+};
+function shiftBreakDuration(key){
+ if(key==="helloMin"||key==="helloMin2")return 15;
+ if(key==="prayerMin2"||key==="prayerMin3")return n(state.prayerMin);
+ return n(state[key]);
+}
 function scheduledPause(p,idx){
  const entries=Object.entries(p["pauses"+idx]||{}).filter(([key,time])=>Object.hasOwn(shiftBreakTypes,key)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time));
  if(!entries.length)return null;
@@ -1143,7 +1151,7 @@ function scheduledPause(p,idx){
  const intervals=entries.map(([key,time])=>{
   let from=minutes(time);
   if(finish<start&&from<start)from+=1440;
-  return [Math.max(start,at,from),Math.min(end,from+n(state[key]))];
+  return [Math.max(start,at,from),Math.min(end,from+shiftBreakDuration(key))];
  }).filter(([a,b])=>b>a).sort((a,b)=>a[0]-b[0]);
  let total=0,until=-1;
  for(const [a,b] of intervals){total+=Math.max(0,b-Math.max(a,until));until=Math.max(until,b)}
@@ -1195,7 +1203,7 @@ function renderTwoShifts(root){
  const sim=state.simulation,p=shiftPlan();
  const field=(key,label,value)=>'<label>'+label+'<input type="number" min="0" step="1" inputmode="numeric" data-plan-field="'+key+'" value="'+n(value)+'"></label>';
  const clockField=(key,label,value)=>'<fieldset class="record-clock"><legend>'+label+'</legend>'+["Jam","Menit"].map((unit,i)=>'<select aria-label="'+label+' Shift '+key.slice(-1)+', '+unit+'" data-clock="'+key+'">'+clockOptions(i?60:24,value.split(":")[i])+'</select>').join(' : ')+'</fieldset>';
- const pauseFields=idx=>'<h4>Jeda kerja</h4><p>Isi jam mulai, misalnya 16 atau 1630. Jika semua kosong, jeda diestimasi dari Pengaturan. Jika diisi, hanya jeda terjadwal yang dihitung.</p><div class="pause-list">'+Object.entries(shiftBreakTypes).map(([key,label])=>'<label><span>'+label+'<small>'+n(state[key])+' menit</small></span><input type="text" inputmode="numeric" enterkeyhint="done" placeholder="Jam mulai" data-pause="'+key+'" data-shift="'+idx+'" value="'+(normalizePauseClock(String(p["pauses"+idx]?.[key]||""))||"")+'" aria-describedby="err-'+idx+key+'"><small class="pause-error" id="err-'+idx+key+'" aria-live="polite"></small></label>').join("")+'</div>';
+ const pauseFields=idx=>'<h4>Jeda kerja</h4><p>Isi jam mulai, misalnya 16 atau 1630. Jika semua kosong, jeda diestimasi dari Pengaturan. Jika diisi, hanya jeda terjadwal yang dihitung.</p><div class="pause-list">'+Object.entries(shiftBreakTypes).map(([key,label])=>'<label><span>'+label+'<small>'+shiftBreakDuration(key)+' menit</small></span><input type="text" inputmode="numeric" enterkeyhint="done" placeholder="Jam mulai" data-pause="'+key+'" data-shift="'+idx+'" value="'+(normalizePauseClock(String(p["pauses"+idx]?.[key]||""))||"")+'" aria-describedby="err-'+idx+key+'"><small class="pause-error" id="err-'+idx+key+'" aria-live="polite"></small></label>').join("")+'</div>';
  const shiftCard=(idx,prefix)=>'<section class="shift-entry"><h3>Shift '+idx+'</h3><div class="shift-fields">'+["Picker","Packer"].map(role=>field(prefix+role,role,p[prefix+role])).join("")+'</div><fieldset class="effective-entry"><legend>Sisa kerja efektif</legend><div class="shift-fields">'+["Jam","Menit"].map(unit=>'<label>'+unit+'<input type="number" min="0" step="1" inputmode="numeric" data-effective="'+idx+'"></label>').join("")+'</div><small data-window="'+idx+'"></small></fieldset><details class="team-basis"><summary>Jadwal shift dan jeda</summary><div class="shift-fields shift-clocks">'+clockField("start"+idx,"Mulai",p["start"+idx]||(idx===1?"07:00":"13:00"))+clockField("end"+idx,"Selesai",p["end"+idx]||(idx===1?"16:00":"22:00"))+'</div>'+pauseFields(idx)+'<button type="button" class="btn" data-auto="'+idx+'">Hitung otomatis</button></details></section>';
  root.innerHTML='<div class="panel simulation-panel shift-plan"><div class="simulation-head"><h2>Lembur per shift</h2>'+simModeNav(true)+'</div><div class="work-inputs"><div class="po-entry">'+field("po","Jumlah PO tersisa",sim.po)+'</div><div class="time-entry"><fieldset class="record-clock"><legend>Jam pencatatan</legend><select id="recordHour" aria-label="Jam pencatatan, jam">'+clockOptions(24,p.at.slice(0,2))+'</select><span aria-hidden="true">:</span><select id="recordMinute" aria-label="Jam pencatatan, menit">'+clockOptions(60,p.at.slice(3,5))+'</select></fieldset></div></div><div class="shift-pair">'+shiftCard(1,"first")+shiftCard(2,"second")+'</div><section class="overtime-results"><h3>Kebutuhan untuk selesai tepat waktu</h3><p id="shiftDeadline"></p><div id="shiftResults" class="shift-pair" aria-live="polite"></div></section><details class="team-basis"><summary>Tim lembur dan dasar hitung</summary><p>Awalnya tim lembur mengikuti jumlah orang Shift 2. Sesuaikan jika hanya sebagian yang lanjut. Laju kerja memakai produktivitas Regular per jam efektif. Estimasi dihitung per proses dan mengasumsikan pekerjaan siap diproses.</p><div class="shift-fields">'+["Picker","Packer"].map(role=>'<label>'+role+' yang lanjut<input data-stay="'+role+'" type="number" min="0" step="1" inputmode="numeric" value="'+(p["stay"+role]??"")+'" placeholder="Ikuti Shift 2"></label>').join("")+'</div></details></div>';
  const refresh=()=>{
