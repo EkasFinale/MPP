@@ -18,7 +18,7 @@ header{justify-content:flex-start;gap:1rem}
 #dcSettings{width:min(36rem,calc(100% - 1rem));max-height:88vh;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:1rem;padding:1.25rem}
 #dcSettings::backdrop{background:#101d3359}.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.sheet-head h2{margin:0}#dcSettings fieldset{margin:1rem 0;padding:1rem 0 0;border:0;border-top:1px solid var(--line)}#dcSettings legend{font-weight:700;padding:0 .4rem 0 0}#effectiveTime{margin:.75rem 0 0;font-weight:bold;color:var(--blue)}#dcSettings .save-settings{width:100%;background:#165cb6;color:white;border:0}@media(max-width:560px){#dcSettings{margin:auto auto 0;width:100%;max-width:100%;border-radius:1rem 1rem 0 0;padding-bottom:max(1rem,env(safe-area-inset-bottom))}header{gap:.375rem;flex-wrap:wrap}}
 @media(max-width:560px){.staff-table{table-layout:fixed;width:100%;font-size:.75rem}.staff-table th:first-child{width:22%;overflow-wrap:anywhere}.staff-table thead th{overflow-wrap:anywhere}.staff-table th:last-child{width:10%}.staff-table input{width:100%;max-width:3rem}}
-</style>
+.staff-table input.manual{background:#ffeba4;color:#422d00}#resetRegularNeeds{margin-top:.75rem}</style>
 <link rel="stylesheet" href="./shared.css">
 <script src="./shared.js"></script>
 <main class="dc-main">
@@ -36,9 +36,9 @@ header{justify-content:flex-start;gap:1rem}
 
 <div class="dc-toolbar"><nav class="mode-nav switcher" aria-label="Menu DC"><a href="#regular" id="regularLink">Regular</a><a href="#lembur" id="overtimeLink">Lembur</a></nav><button type="button" class="dc-action primary" id="dcRequest">Buat pengajuan</button></div>
 <div id="regularPanel"><h1>MPP Regular DC</h1>
-<div class="dc-overview"><section class="work grid"><label>Target lines per shift<small class="unit-note">Satu line adalah satu baris item dalam pesanan.</small><input id="regularLines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Waktu efektif per shift (menit)<input id="regularMinutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section><aside class="dc-estimate" aria-label="Ringkasan Picker dan Packer per shift"><h2>Tim per shift</h2><div class="dc-estimate-grid"><div><span>Picker</span><strong id="PickerSummary">—</strong><small id="PickerShortfall"></small></div><div><span>Packer</span><strong id="PackerSummary">—</strong><small id="PackerShortfall"></small></div></div></aside></div>
+<div class="dc-overview"><section class="work grid"><label>Target lines per shift<small class="unit-note">Satu line adalah satu baris item dalam pesanan.</small><input id="regularLines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Waktu efektif per shift (menit)<small class="unit-note">Dari Pengaturan, bisa diedit per shift.</small><input id="regularMinutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section><aside class="dc-estimate" aria-label="Ringkasan Picker dan Packer per shift"><h2>Tim per shift</h2><div class="dc-estimate-grid"><div><span>Picker</span><strong id="PickerSummary">—</strong><small id="PickerShortfall"></small></div><div><span>Packer</span><strong id="PackerSummary">—</strong><small id="PackerShortfall"></small></div></div></aside></div>
 <section class="dc-roster"><h2>Kebutuhan per shift</h2><p>GAP adalah kebutuhan yang belum terpenuhi oleh PKWT dan freelance.</p>
-<table class="staff-table"><thead><tr><th>Posisi</th><th>Kebutuhan</th><th>MPP Existing<br>(PKWT)</th><th>Freelance</th><th>GAP</th></tr></thead><tbody id="regularRows"></tbody><tfoot><tr><th>Total</th><td id="needTotal"></td><td id="haveTotal"></td><td id="freelanceTotal"></td><td id="gapTotal"></td></tr></tfoot></table><p id="totalHint"></p></section>
+<table class="staff-table"><thead><tr><th>Posisi</th><th>Kebutuhan</th><th>MPP Existing<br>(PKWT)</th><th>Freelance</th><th>GAP</th></tr></thead><tbody id="regularRows"></tbody><tfoot><tr><th>Total</th><td id="needTotal"></td><td id="haveTotal"></td><td id="freelanceTotal"></td><td id="gapTotal"></td></tr></tfoot></table><button class="dc-action" type="button" id="resetRegularNeeds">Kembali ke kebutuhan otomatis</button><p id="totalHint"></p></section>
 <section class="dc-rates"><h2>Produktivitas per orang</h2><div class="grid" id="regularRates"></div></section></div>
 <div id="overtimePanel" hidden><h1>Simulasi lembur DC</h1>
 <section class="grid work"><label>Sisa lines<small class="unit-note">Hitung baris item yang belum selesai.</small><input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
@@ -78,7 +78,7 @@ function countInput(id,label,value=''){
  return '<input type="number" min="0" step="1" inputmode="numeric" id="'+id+'" aria-label="'+label+'" placeholder="—" value="'+value+'">';
 }
 for(const role of allRoles){
- const need=roles.includes(role)?'<output id="'+role+'Need"></output>':countInput(role+'Need','Kebutuhan '+role,role==='Koordinator'?1:'');
+ const need=roles.includes(role)?'<input id="'+role+'Need" data-calculated-need="'+role+'" aria-label="Kebutuhan '+role+'" type="number" min="0" step="1">':countInput(role+'Need','Kebutuhan '+role,role==='Koordinator'?1:'');
  byId('regularRows').insertAdjacentHTML('beforeend','<tr><th scope="row">'+role+'</th><td>'+need+'</td><td>'+countInput(role+'Available','MPP Existing (PKWT) '+role)+'</td><td>'+countInput(role+'Freelance','Freelance tersedia '+role,0)+'</td><td id="'+role+'Gap"></td></tr>');
 }
 const fields=[...byId('overtimePanel').querySelectorAll('input')];
@@ -88,9 +88,11 @@ try{
  const saved=JSON.parse(Planner.read(storageKey)||'{}');
  for(const input of fields) if(typeof saved?.[input.id]==='string') input.value=saved[input.id];
 }catch{}
+let regularManualNeeds={};
 const regularKey='mppPlanner.dc.regular.v1';
 try{
  const saved=JSON.parse(Planner.read(regularKey)||'{}');
+ regularManualNeeds=saved.manualNeeds||{};
  for(const input of regularFields){
   const seed=input.id.endsWith('Available')?byId(input.id.replace('Available','Staff')):input.id.endsWith('RegularRate')?byId(input.id.replace('RegularRate','Rate')):null;
   if(typeof saved?.[input.id]==='string')input.value=saved[input.id];
@@ -99,7 +101,10 @@ try{
 }catch{}
 function readNumber(id){
  const input=byId(id);
- return input.value!=='' && input.validity.valid?input.valueAsNumber:null;
+ if(input.value===''||!input.validity.valid)return null;
+ if(input.inputMode!=='decimal')return input.valueAsNumber;
+ const rate=Number(input.value.replace(',','.'));
+ return rate>0 && Number.isFinite(rate)?rate:null;
 }
 function regularRender(){
  const lines=readNumber('regularLines'),minutes=readNumber('regularMinutes');
@@ -120,6 +125,7 @@ function regularRender(){
   needs.push(need);available.push(have);freelancers.push(freelance);gaps.push(gap)
  }
  for(const [id,values] of [['needTotal',needs],['haveTotal',available],['freelanceTotal',freelancers],['gapTotal',gaps]])byId(id).textContent=values.includes(null)?'—':values.reduce((a,b)=>a+b,0);
+ byId('resetRegularNeeds').hidden=!Object.keys(regularManualNeeds).length;
  byId('totalHint').textContent=gaps.includes(null)?'Lengkapi posisi untuk melihat total tim. Isi 0 jika posisi tidak digunakan.':'';
 }
 function showMode(){
@@ -141,7 +147,7 @@ function duration(minutes){
 function render(){
  for(const role of roles){
   const inputs=['lines','minutes',role+'Rate',role+'Staff'].map(byId);
-  const valid=inputs.every(input=>input.value!=='' && Number.isFinite(Number(input.value.replace(',','.'))));
+  const valid=inputs.every(input=>readNumber(input.id)!==null);
   const [lines,minutes,rate,staff]=inputs.map(input=>Number(input.value.replace(',','.')));
   const needed=Math.ceil(lines/(rate*minutes)),gap=Math.max(0,needed-staff);
   const elapsed=lines===0?0:staff>0?lines/(rate*staff):Infinity;
@@ -156,6 +162,7 @@ function render(){
 }
 byId('regularPanel').addEventListener('input',event=>{
  const role=event.target.dataset.calculatedNeed;
+ if(role && !event.target.validity.valid)return;
  if(role){if(event.target.value==='')delete regularManualNeeds[role];else regularManualNeeds[role]=event.target.value}
  regularRender();
  try{
