@@ -18,7 +18,7 @@ header{justify-content:flex-start;gap:1rem}
 #dcSettings{width:min(36rem,calc(100% - 1rem));max-height:88vh;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:1rem;padding:1.25rem}
 #dcSettings::backdrop{background:#101d3359}.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.sheet-head h2{margin:0}#dcSettings fieldset{margin:1rem 0;padding:1rem 0 0;border:0;border-top:1px solid var(--line)}#dcSettings legend{font-weight:700;padding:0 .4rem 0 0}#effectiveTime{margin:.75rem 0 0;font-weight:bold;color:var(--blue)}#dcSettings .save-settings{width:100%;background:#165cb6;color:white;border:0}@media(max-width:560px){#dcSettings{margin:auto auto 0;width:100%;max-width:100%;border-radius:1rem 1rem 0 0;padding-bottom:max(1rem,env(safe-area-inset-bottom))}header{gap:.375rem;flex-wrap:wrap}}
 @media(max-width:560px){.staff-table{table-layout:fixed;width:100%;font-size:.75rem}.staff-table th:first-child{width:22%;overflow-wrap:anywhere}.staff-table thead th{overflow-wrap:anywhere}.staff-table th:last-child{width:10%}.staff-table input{width:100%;max-width:3rem}}
-.staff-table input.manual{background:#ffeba4;color:#422d00}#resetRegularNeeds{margin-top:.75rem}</style>
+.staff-table input.manual{background:#ffeba4;color:#422d00}#resetRegularNeeds{margin-top:.75rem}[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="./shared.css">
 <script src="./shared.js"></script>
 <main class="dc-main">
@@ -40,16 +40,16 @@ header{justify-content:flex-start;gap:1rem}
 <section class="dc-roster"><h2>Kebutuhan per shift</h2><p>GAP adalah kebutuhan yang belum terpenuhi oleh PKWT dan freelance.</p>
 <table class="staff-table"><thead><tr><th>Posisi</th><th>Kebutuhan</th><th>MPP Existing<br>(PKWT)</th><th>Freelance</th><th>GAP</th></tr></thead><tbody id="regularRows"></tbody><tfoot><tr><th>Total</th><td id="needTotal"></td><td id="haveTotal"></td><td id="freelanceTotal"></td><td id="gapTotal"></td></tr></tfoot></table><button class="dc-action" type="button" id="resetRegularNeeds">Kembali ke kebutuhan otomatis</button><p id="totalHint"></p></section>
 <section class="dc-rates"><h2>Produktivitas per orang</h2><p class="hint">Gunakan koma untuk desimal, misalnya 2,3 lines/menit.</p><div class="grid" id="regularRates"></div></section></div>
-<div id="overtimePanel" hidden><h1>Simulasi lembur DC</h1>
+<div id="overtimePanel" hidden><h1>Simulasi lembur DC</h1><label>Metode simulasi<select id="dcMode"><option value="shift">Per shift</option><option value="manual">Durasi manual</option></select></label>
 <section class="grid work"><label>Sisa lines<small class="unit-note">Hitung baris item yang belum selesai.</small><input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
-<div class="results" id="results"></div>
+<section id="shiftWork"></section><div class="results" id="results"></div>
 <section><h2>Personel pendukung</h2><p>Isi jumlah orang yang tersedia. Estimasi lembur dihitung untuk Picker dan Packer.</p><div class="grid support" id="support"></div></section>
 </div><dialog id="dcSettings" aria-labelledby="settingsTitle"><form id="settingsForm">
 <div class="sheet-head"><h2 id="settingsTitle">Pengaturan DC</h2><button type="button" id="closeSettings" class="close" aria-label="Tutup pengaturan">×</button></div>
 <fieldset><legend>Baseline produktivitas</legend><div class="grid" id="baselineRates"></div></fieldset>
 <fieldset><legend>MPP Existing (PKWT) per shift</legend><div class="grid" id="baselineTeam"></div></fieldset>
 <fieldset><legend>Jam kerja per shift</legend><div class="grid" id="workSchedule"></div><p id="effectiveTime" aria-live="polite"></p></fieldset>
-<p>Perubahan produktivitas dan MPP Existing diterapkan ke Regular dan Lembur. Jam efektif diperbarui di Regular.</p>
+<fieldset id="shiftConfig"><legend>Jadwal shift dan jeda lembur</legend></fieldset><p>Perubahan produktivitas dan MPP Existing diterapkan ke Regular dan Lembur. Jam efektif diperbarui di Regular.</p>
 <button type="submit" class="save-settings">Simpan perubahan</button></form></dialog>
 <dialog id="dcShare" class="dc-dialog" aria-labelledby="dcShareTitle"><div class="sheet-head"><h2 id="dcShareTitle"></h2><button type="button" class="close" aria-label="Tutup pengajuan" id="dcShareClose">×</button></div><pre id="dcPreview"></pre><div class="actions"><button type="button" class="dc-action" id="dcCopy">Salin isi pengajuan</button><button type="button" class="dc-action" id="dcExcel">Unduh Excel</button><button type="button" class="dc-action" id="dcCsv">Unduh CSV</button><a class="dc-action primary" id="dcWa" target="_blank" rel="noopener">Buka WhatsApp</a></div><p role="status" id="copyStatus"></p></dialog></main>
 <script>
@@ -145,6 +145,7 @@ function duration(minutes){
  return hours ? hours+' jam'+(rest?' '+rest+' menit':'') : rest+' menit';
 }
 function render(){
+ const two=byId("dcMode").value==="shift";byId("shiftWork").hidden=!two;byId("minutes").parentElement.hidden=two;for(const r of roles){byId(r+"Staff").parentElement.hidden=two;byId(r+"0").previousElementSibling.textContent=two?"Kebutuhan Shift 2":"Kebutuhan"}if(two){renderShifts();return}
  for(const role of roles){
   const inputs=['lines','minutes',role+'Rate',role+'Staff'].map(byId);
   const valid=inputs.every(input=>readNumber(input.id)!==null);
@@ -232,8 +233,72 @@ function previewSchedule(){
  byId('shiftLength').setCustomValidity(complete && minutes<=0?'Durasi shift harus lebih besar dari total potongan.':'');
  byId('effectiveTime').textContent=complete && minutes>0?'Waktu efektif '+minutes+' menit · '+duration(minutes):'Isi durasi dan potongan agar waktu efektif lebih dari 0 menit.';
 }
+
+const shiftKeys={start:'Mulai',end:'Selesai',meal:'Ishoma',prayer:'Shalat 1',prayer2:'Shalat 2',hello:'Hello Time 1',hello2:'Hello Time 2',brief:'Briefing'};
+const schedule={};
+const shifts=[1,2];
+const timeField=(id,label)=>'<label>'+label+'<input id="'+id+'" type="text" inputmode="numeric" maxlength="5" placeholder="JJ:MM"></label>';
+const clock=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function timeNumber(raw){
+ const v=raw.trim().replace('.',':');
+ const parts=/^(\d{1,2}):(\d{2})$/.exec(v);
+ const h=parts?parts[1]:v.length<=2?v:v.slice(0,-2),m=parts?parts[2]:v.length<=2?'00':v.slice(-2);
+ return /^\d{1,2}$/.test(h)&&/^\d{2}$/.test(m)&&+h<24&&+m<60?+h*60+(+m):null;
+}
+for(const i of shifts){
+ byId('shiftConfig').insertAdjacentHTML('beforeend','<h3>Shift '+i+'</h3><div class="grid">'+Object.entries(shiftKeys).map(([k,label])=>timeField('sched'+k+i,label)).join('')+'</div>');
+ for(const k of Object.keys(shiftKeys))schedule[k+i]=k==='start'?(i===1?'07:00':'13:00'):k==='end'?(i===1?'16:00':'22:00'):'';
+}
+byId('shiftConfig').insertAdjacentHTML('afterbegin','<p>Isi jam mulai dalam format 24 jam. Hanya jeda terjadwal yang dipotong. Hello Time 15 menit per sesi. Durasi lainnya mengikuti pengaturan DC.</p>');
+try{Object.assign(schedule,JSON.parse(Planner.read(configKey)||'{}').shiftSchedule)}catch{}
+const shiftStore='mppPlanner.dc.shifts.v1';
+byId('shiftWork').innerHTML=timeField('recordAt','Jam pencatatan')+'<div class="grid">'+shifts.map(i=>'<div><h2>Shift '+i+'</h2><p id="window'+i+'"></p>'+roles.map(r=>field(r,r+'Shift'+i,i===1?0:byId(r+'Staff').value)).join('')+'</div>').join('')+'</div><details><summary>Tim yang ikut lembur</summary><p>Kosongkan untuk mengikuti Shift 2.</p>'+roles.map(r=>field(r,r+'Continue','')).join('')+'</details><button type="button" id="editShifts">Atur jadwal dan jeda</button>';
+const now=new Date();byId('recordAt').value=clock(now.getHours()*60+now.getMinutes());
+const controls=[byId('dcMode'),...byId('shiftWork').querySelectorAll('input')];
+try{const saved=JSON.parse(Planner.read(shiftStore)||'{}');for(const el of controls)if(typeof saved[el.id]==='string')el.value=saved[el.id]}catch{}
+function saveShift(){try{Planner.write(shiftStore,Object.fromEntries(controls.map(el=>[el.id,el.value])))}catch{}}
+byId('shiftWork').oninput=saveShift;
+byId('dcMode').onchange=()=>{saveShift();render()};
+byId('recordAt').onblur=()=>{const t=timeNumber(byId('recordAt').value);if(t!==null)byId('recordAt').value=clock(t);saveShift();render()};
+byId('editShifts').onclick=()=>{byId('openDcSettings').click();byId('schedstart1').focus()};
+function timeline(at){
+ const spans=shifts.map(i=>{
+ const start=timeNumber(schedule['start'+i]),finish=timeNumber(schedule['end'+i]),end=finish+(finish<start?1440:0);
+ const pauses=[];
+ for(const [key,len] of Object.entries({meal:+baseline.meal,brief:+baseline.brief,prayer:+baseline.ashar,prayer2:+baseline.ashar,hello:15,hello2:15})){
+ let from=timeNumber(schedule[key+i]);if(from===null)continue;
+ if(end>=1440&&from<start)from+=1440;
+ pauses.push([from,from+len]);
+ }
+ return {start,end,pauses};
+ });
+ const end=spans[1].end;if(end>=1440&&at<=end-1440)at+=1440;
+ const slots=Array.from({length:Math.max(0,end-at)},(_,j)=>spans.map(s=>at+j>=s.start&&at+j<s.end&&!s.pauses.some(([a,b])=>at+j>=a&&at+j<b)));
+ return {at,slots,mins:shifts.map(i=>slots.filter(active=>active[i-1]).length)};
+}
+function renderShifts(){
+ const at=timeNumber(byId('recordAt').value),p=at===null?null:timeline(at);
+ for(const i of shifts)byId('window'+i).textContent=schedule['start'+i]+'–'+schedule['end'+i]+' · Sisa efektif '+(p?duration(p.mins[i-1]):'—');
+ for(const r of roles){
+ const team=shifts.map(i=>readNumber(r+'Shift'+i)),rate=readNumber(r+'Rate'),lines=readNumber('lines');
+ const stay=byId(r+'Continue').value===''?team[1]:readNumber(r+'Continue');
+ let values=['Lengkapi isian','—','—','—','—'];
+ if(p&&rate&&lines!==null&&stay!==null&&team.every(x=>x!==null)){
+ const [a,b]=p.mins,cap=rate*(a*team[0]+b*team[1]),left=Math.max(0,lines-rate*a*team[0]);
+ const need=left<1e-8?0:b?Math.ceil(left/(b*rate)-1e-10):Infinity,gap=Math.max(0,need-team[1]);
+ const overtime=lines-cap<1e-8?0:stay?Math.ceil((lines-cap)/(stay*rate)-1e-10):Infinity;
+ let done=0,elapsed=0;
+ for(const active of p.slots){if(done+1e-8>=lines)break;done+=rate*(team[0]*active[0]+team[1]*active[1]);elapsed++}
+ const finish=p.at+elapsed+overtime;
+ values=[isFinite(need)?need+' orang':'Waktu shift habis',gap===0?'Cukup':isFinite(gap)?gap+' orang':'Waktu shift habis',Math.floor(cap+1e-8).toLocaleString('id-ID')+' lines',isFinite(finish)?duration(elapsed+overtime)+' · selesai '+clock(finish)+(finish>=1440?' (H+'+Math.floor(finish/1440)+')':''):'Belum ada tim lanjutan',isFinite(overtime)?duration(overtime):'Belum ada tim lanjutan'];
+ }
+ values.forEach((v,i)=>{const el=byId(r+i);el.textContent=v;el.className=(i===1||i===4)&&v!=='—'?(v==='Cukup'||v==='0 menit'?'good':'warn'):''});
+ }
+}
+
 const settingsDialog=byId('dcSettings');
 byId('openDcSettings').onclick=()=>{
+ for(const [key,value] of Object.entries(schedule)){const el=byId('sched'+key);el.value=value;el.setCustomValidity('')}
  for(const [key,value] of Object.entries(baseline))byId(key).value=value;
  previewSchedule();
  settingsDialog.showModal();
@@ -242,19 +307,23 @@ byId('closeSettings').onclick=()=>settingsDialog.close();
 byId('workSchedule').addEventListener('input',previewSchedule);
 byId('settingsForm').addEventListener('submit',event=>{
  event.preventDefault();
+ const times={};
+ for(const key of Object.keys(schedule)){const el=byId('sched'+key),m=timeNumber(el.value);if(m===null&&(el.value.trim()||/^(start|end)/.test(key))){el.setCustomValidity('Isi jam seperti 16 atau 1630.');el.oninput=()=>el.setCustomValidity('');el.reportValidity();return}times[key]=m===null?'':clock(m)}
+ Object.assign(schedule,times);
  const draft=Object.fromEntries(Object.keys(baseline).map(key=>[key,byId(key).value]));
  for(const [key,ids] of Object.entries(bindings)){
   if(draft[key]!==String(baseline[key]))for(const id of ids)byId(id).value=draft[key];
  }
  if(effectiveMinutes(draft)!==effectiveMinutes(baseline))byId('regularMinutes').value=effectiveMinutes(draft);
  Object.assign(baseline,draft);
- try{Planner.write(configKey,baseline)}catch{}
+ try{Planner.write(configKey,{...baseline,shiftSchedule:schedule})}catch{}
  byId('regularPanel').dispatchEvent(new Event('input'));
  byId('overtimePanel').dispatchEvent(new Event('input'));
  settingsDialog.close();
 });
 function shareRows(overtime){
  if(overtime){
+  if(byId('dcMode').value==='shift')return [['Posisi','Lines/menit/orang','Tim Shift 1','Tim Shift 2','Tim lembur','Kebutuhan Shift 2',...metrics.slice(1)],...roles.map(r=>[r,byId(r+'Rate').value.replace(',','.'),...shifts.map(i=>byId(r+'Shift'+i).value),byId(r+'Continue').value||byId(r+'Shift2').value,...metrics.map((_,i)=>byId(r+i).textContent)])];
   const rows=[['Posisi','Lines/menit/orang','Orang tersedia',...metrics]];
   for(const role of roles)rows.push([role,byId(role+'Rate').value.replace(',','.'),byId(role+'Staff').value,...metrics.map((_,i)=>byId(role+i).textContent)]);
   return rows;
@@ -271,11 +340,11 @@ function openShare(request){
  const rows=shareRows(overtime);
  const title=(request?'Pengajuan ':'Ringkasan ')+(overtime?'lembur':'MPP Regular')+' DC';
  const volume=byId(overtime?'lines':'regularLines').value||'—';
- const minutes=byId(overtime?'minutes':'regularMinutes').value||'—';
+ const two=overtime&&byId('dcMode').value==='shift';const minutes=two?shifts.map(i=>'Shift '+i+' '+byId('window'+i).textContent).join(' / '):byId(overtime?'minutes':'regularMinutes').value||'—';
  const workload=overtime?'Sisa lines':'Target lines per shift';
  const time=overtime?'Sisa waktu efektif':'Waktu efektif per shift';
- exportRows=[[workload,volume],[time+' (menit)',minutes],[],...rows];
- const message=[title,workload+' · '+volume,time+' · '+minutes+' menit','',...rows.slice(1).map(row=>row[0]+'\n'+row.slice(1).map((v,i)=>rows[0][i+1]+' '+(v||'—')).join(' · '))].join('\n');
+ exportRows=[[workload,volume],[time+(two?'':' (menit)'),minutes],[],...rows];
+ const message=[title,workload+' · '+volume,time+' · '+minutes+(two?'':' menit'),'',...rows.slice(1).map(row=>row[0]+'\n'+row.slice(1).map((v,i)=>rows[0][i+1]+' '+(v||'—')).join(' · '))].join('\n');
  byId('dcPreview').textContent=message;
  byId('dcShareTitle').textContent=title;
  byId('dcWa').hidden=!overtime;
