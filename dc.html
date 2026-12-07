@@ -206,14 +206,20 @@ try{
  for(const key of Object.keys(baseline))if(typeof saved?.[key]==='string')baseline[key]=saved[key];
 }catch{}
 function displayRate(value){
- return String(value).replaceAll('.',',');
+ const decimal=String(value).replaceAll('.',',');
+ return /^\d+$/.test(decimal)?decimal+',0':decimal;
 }
 for(const input of document.querySelectorAll('input[inputmode="decimal"]')){
  input.value=displayRate(input.value);
+ input.addEventListener('blur',()=>{
+  const formatted=displayRate(input.value);
+  if(input.value!==formatted){input.value=formatted;input.dispatchEvent(new Event('input',{bubbles:true}))}
+ });
+ input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur()}});
  input.addEventListener('input',()=>{
   if(!input.value.includes('.'))return;
   const start=input.selectionStart,end=input.selectionEnd;
-  input.value=displayRate(input.value);
+  input.value=input.value.replaceAll('.',',');
   input.setSelectionRange(start,end);
  });
 }
