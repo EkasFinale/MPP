@@ -110,7 +110,7 @@ for(const role of roles){
  const picker=role==='Picker';
  byId('results').insertAdjacentHTML('beforeend','<article><h2>'+role+'</h2><div class="grid">'+field('Lines/menit per orang',role+'Rate',picker?2:8,true)+field('Orang tersedia',role+'Staff',picker?4:2)+'</div>'+resultGroup(role,'Agar selesai tepat waktu',0,2)+resultGroup(role,'Jika tim tetap',2,5)+'</article>');
 }
-const supportRoles=['Return','Inbound','Stoker','Koordinator'];
+const supportRoles=['Return','Inbound','Stoker','Koordinator','Promosi'];
 for(const role of supportRoles) byId('support').insertAdjacentHTML('beforeend',field(role,role+'Staff',''));
 
 const allRoles=[...roles,...supportRoles];
@@ -121,7 +121,7 @@ function countInput(id,label,value=''){
  return '<input type="number" min="0" step="1" inputmode="numeric" id="'+id+'" aria-label="'+label+'" placeholder="—" value="'+value+'">';
 }
 for(const role of allRoles){
- const need=roles.includes(role)?'<input id="'+role+'Need" data-calculated-need="'+role+'" aria-label="Kebutuhan '+role+'" type="number" min="0" step="1">':countInput(role+'Need','Kebutuhan '+role,role==='Koordinator'?1:'');
+ const need=roles.includes(role)?'<input id="'+role+'Need" data-calculated-need="'+role+'" aria-label="Kebutuhan '+role+'" type="number" min="0" step="1">':countInput(role+'Need','Kebutuhan '+role,['Koordinator','Promosi'].includes(role)?1:'');
  byId('regularRows').insertAdjacentHTML('beforeend','<tr><th scope="row">'+role+'</th><td>'+need+'</td><td>'+countInput(role+'Available','MPP Existing (PKWT) '+role)+'</td><td>'+countInput(role+'Freelance','Freelance tersedia '+role,0)+'</td><td id="'+role+'Gap"></td></tr>');
 }
 const fields=[...byId('overtimePanel').querySelectorAll('input')];
