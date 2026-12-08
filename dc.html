@@ -226,8 +226,8 @@ byId('overtimePanel').addEventListener('input',()=>{
  try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(fields.map(input=>[input.id,input.value]))))}catch{}
 });
 const configKey='mppPlanner.dc.settings.v1';
-const scheduleDefaults={shiftLength:510,meal:60,brief:30,ashar:15,hello:30};
-const scheduleNames={shiftLength:'Durasi shift',meal:'Ishoma',brief:'Briefing',ashar:'Istirahat Ashar',hello:'Hello time'};
+const scheduleDefaults={shiftLength:510,meal:60,brief:30,ashar:15,hello:30,cycleCount:0};
+const scheduleNames={shiftLength:'Durasi shift',meal:'Ishoma',brief:'Briefing',ashar:'Istirahat Ashar',hello:'Hello time',cycleCount:'Cycle count'};
 const bindings={};
 for(const role of roles){
  const key=role+'Baseline';
@@ -274,7 +274,7 @@ for(const role of roles){
  baseline[key]=displayRate(baseline[key]);
 }
 function effectiveMinutes(values){
- return Number(values.shiftLength)-Number(values.meal)-Number(values.brief)-Number(values.ashar)-Number(values.hello);
+ return Number(values.shiftLength)-Number(values.meal)-Number(values.brief)-Number(values.ashar)-Number(values.hello)-Number(values.cycleCount??0);
 }
 function draftSchedule(){
  return Object.fromEntries(Object.keys(scheduleDefaults).map(key=>[key,byId(key).value]));
@@ -286,7 +286,7 @@ function previewSchedule(){
  byId('effectiveTime').textContent=complete && minutes>0?'Waktu efektif '+minutes+' menit · '+duration(minutes):'Isi durasi dan potongan agar waktu efektif lebih dari 0 menit.';
 }
 
-const shiftKeys={start:'Mulai',end:'Selesai',meal:'Ishoma',prayer:'Shalat 1',prayer2:'Shalat 2',hello:'Hello Time 1',hello2:'Hello Time 2',brief:'Briefing'};
+const shiftKeys={start:'Mulai',end:'Selesai',meal:'Ishoma',prayer:'Shalat 1',prayer2:'Shalat 2',hello:'Hello Time 1',hello2:'Hello Time 2',brief:'Briefing',cycleCount:'Cycle count'};
 const schedule={};
 const shifts=[1,2];
 const timeField=(id,label)=>'<label>'+label+'<input id="'+id+'" type="text" inputmode="numeric" maxlength="5" placeholder="JJ:MM"></label>';
@@ -317,7 +317,7 @@ function timeline(at){
  const spans=shifts.map(i=>{
  const start=timeNumber(schedule['start'+i]),finish=timeNumber(schedule['end'+i]),end=finish+(finish<start?1440:0);
  const pauses=[];
- for(const [key,len] of Object.entries({meal:+baseline.meal,brief:+baseline.brief,prayer:+baseline.ashar,prayer2:+baseline.ashar,hello:15,hello2:15})){
+ for(const [key,len] of Object.entries({meal:+baseline.meal,brief:+baseline.brief,prayer:+baseline.ashar,prayer2:+baseline.ashar,hello:15,hello2:15,cycleCount:+baseline.cycleCount})){
  let from=timeNumber(schedule[key+i]);if(from===null)continue;
  if(end>=1440&&from<start)from+=1440;
  pauses.push([from,from+len]);
