@@ -11,3 +11,15 @@ const Planner = {
   },
   write(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
+
+Planner.share = async function (text, fallback) {
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({text});
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  await fallback();
+};
