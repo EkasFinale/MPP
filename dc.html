@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#f3f5fa" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#202936" media="(prefers-color-scheme:dark)">
 <title>DC · MPP Planner</title>
+<meta name="description" content="Hitung kebutuhan tim DC dari target lines dan simulasikan lembur per shift."><link rel="icon" href="./icon-192.png"><meta property="og:title" content="DC · MPP Planner"><meta property="og:description" content="Hitung kebutuhan tim DC dari target lines dan simulasikan lembur per shift."><meta property="og:image" content="https://mpp-planner.pages.dev/icon-512.png"><meta property="og:type" content="website">
 <style>
 :root{color-scheme:light dark;--bg:#f3f5fa;--card:#fff;--ink:#18263c;--muted:#536378;--line:#d7dfeb;--soft:#edf3fb;--blue:#1259ab;--good:#18623b;--warn:#94470b}
 @media(prefers-color-scheme:dark){:root{--bg:#131820;--card:#202733;--ink:#f0f3f9;--muted:#b8c3d4;--line:#475366;--soft:#283547;--blue:#9ec8ff;--good:#8be0ab;--warn:#ffc486}}
@@ -76,11 +77,11 @@ body,.dc-main :is(button,input,select){font-family:-apple-system,"SF Pro Text",s
       <strong class="mini-title">Lembur DC</strong><strong class="brand-name">MPP <span>Planner</span></strong>
     </a>
     <nav class="switcher" aria-label="Lokasi"><a href="./index.html">MWH</a><a href="./dc.html" aria-current="page">DC</a></nav><div class="action-row"><button aria-label="Ekspor" class="btn" id="dcExport" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <span>Ekspor</span></button><button class="btn" aria-label="Pengaturan" id="openDcSettings" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8m4 0h4M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg> <span>Pengaturan</span></button></div>
-  </header>
+  </header><small class="storage-status" id="storageStatus" role="status">Penyimpanan otomatis di perangkat ini</small>
 
 <div class="dc-toolbar"><nav class="mode-nav switcher" aria-label="Menu DC"><a href="#regular" id="regularLink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v16H4z M4 10h16 M10 10v10"/></svg>Regular</a><a href="#lembur" id="overtimeLink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3a9 9 0 1 0 .01 0 M12 7v5l4 2"/></svg>Lembur</a></nav><button type="button" class="dc-action primary" id="dcRequest">Buat pengajuan</button></div>
 <div id="regularPanel"><h1>MPP Regular DC</h1>
-<div class="dc-overview"><section class="work grid"><label>Target lines per shift<small class="unit-note">Satu line adalah satu baris item dalam pesanan.</small><input id="regularLines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Waktu efektif per shift (menit)<small class="unit-note">Dari Pengaturan, bisa diedit per shift.</small><input id="regularMinutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section><aside class="dc-estimate" aria-label="Ringkasan Picker dan Packer per shift"><h2>Tim per shift</h2><div class="dc-estimate-grid"><div><span>Picker</span><strong id="PickerSummary">—</strong><small id="PickerShortfall"></small></div><div><span>Packer</span><strong id="PackerSummary">—</strong><small id="PackerShortfall"></small></div></div></aside></div>
+<details class="guide"><summary>Cara baca halaman ini</summary><p>Isi target lines dan waktu efektif. Bandingkan kebutuhan per posisi dengan PKWT dan freelance yang tersedia. GAP menunjukkan jumlah orang yang masih diperlukan.</p></details><div class="dc-overview"><section class="work grid"><label>Target lines per shift<small class="unit-note">Satu line adalah satu baris item dalam pesanan.</small><input id="regularLines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Waktu efektif per shift (menit)<small class="unit-note">Dari Pengaturan, bisa diedit per shift.</small><input id="regularMinutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section><aside class="dc-estimate" aria-label="Ringkasan Picker dan Packer per shift"><h2>Tim per shift</h2><div class="dc-estimate-grid"><div><span>Picker</span><strong id="PickerSummary">—</strong><small id="PickerShortfall"></small></div><div><span>Packer</span><strong id="PackerSummary">—</strong><small id="PackerShortfall"></small></div></div></aside></div>
 <section class="dc-roster"><h2>Kebutuhan per shift</h2><p>GAP adalah kebutuhan yang belum terpenuhi oleh PKWT dan freelance.</p>
 <p class="scroll-tip">Geser tabel untuk melihat semua kolom.</p><div class="roster-scroll" role="region" aria-label="Kebutuhan per shift" tabindex="0"><table class="staff-table"><thead><tr><th>Posisi</th><th>Kebutuhan</th><th>MPP Existing<br>(PKWT)</th><th>Freelance</th><th>GAP</th></tr></thead><tbody id="regularRows"></tbody><tfoot><tr><th>Total</th><td id="needTotal"></td><td id="haveTotal"></td><td id="freelanceTotal"></td><td id="gapTotal"></td></tr></tfoot></table></div><button class="dc-action" type="button" id="resetRegularNeeds">Kembali ke kebutuhan otomatis</button><p id="totalHint"></p></section>
 <section class="dc-rates"><h2>Produktivitas per orang</h2><p class="hint">Gunakan koma untuk desimal, misalnya 2,3 lines/menit.</p><div class="grid" id="regularRates"></div></section></div>
@@ -88,14 +89,14 @@ body,.dc-main :is(button,input,select){font-family:-apple-system,"SF Pro Text",s
 <section class="grid work"><label>Sisa lines<small class="unit-note">Hitung baris item yang belum selesai.</small><input id="lines" type="number" min="0" step="1" inputmode="numeric" value="2000"></label><label>Sisa waktu efektif (menit)<input id="minutes" type="number" min="1" step="1" inputmode="numeric" value="375"></label></section>
 <section id="shiftWork"></section><div class="results" id="results"></div>
 <section><h2>Personel pendukung</h2><p>Isi jumlah orang yang tersedia. Estimasi lembur dihitung untuk Picker dan Packer.</p><div class="grid support" id="support"></div></section>
-</div><dialog id="dcSettings" aria-labelledby="settingsTitle"><form id="settingsForm">
+</div><dialog aria-modal="true" id="dcSettings" aria-labelledby="settingsTitle"><form id="settingsForm">
 <div class="sheet-head sheet-bar"><button type="button" id="closeSettings">Batal</button><h2 id="settingsTitle">Pengaturan DC</h2><button type="submit">Selesai</button></div>
 <fieldset><legend>Baseline produktivitas</legend><div class="grid" id="baselineRates"></div></fieldset>
 <fieldset><legend>MPP Existing (PKWT) per shift</legend><div class="grid" id="baselineTeam"></div></fieldset>
 <fieldset><legend>Jam kerja per shift</legend><div class="grid" id="workSchedule"></div><p id="effectiveTime" aria-live="polite"></p></fieldset>
 <fieldset id="shiftConfig"><legend>Jadwal shift dan jeda lembur</legend></fieldset><p>Perubahan produktivitas dan MPP Existing diterapkan ke Regular dan Lembur. Jam efektif diperbarui di Regular.</p>
 </form></dialog>
-<dialog id="dcDiscard"><h2>Perubahan belum disimpan</h2><p>Simpan perubahan sebelum menutup pengaturan?</p><button id="keepDc">Lanjut mengedit</button><button id="discardDc">Buang perubahan</button><button id="saveDc">Simpan</button></dialog><dialog id="dcShare" class="dc-dialog" aria-labelledby="dcShareTitle"><div class="sheet-head"><h2 id="dcShareTitle"></h2><button type="button" class="close" aria-label="Tutup" id="dcShareClose"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12 M18 6 6 18"/></svg></button></div><pre id="dcPreview"></pre><div class="actions"><button type="button" id="shareDc" class="dc-action primary">Bagikan</button><button type="button" class="dc-action" id="dcCopy">Salin isi pengajuan</button><button type="button" class="dc-action" id="dcExcel">Unduh Excel</button><button type="button" class="dc-action" id="dcCsv">Unduh CSV</button><a class="dc-action primary" id="dcWa" target="_blank" rel="noopener">Buka WhatsApp</a></div><p role="status" id="copyStatus"></p></dialog></main>
+<dialog aria-modal="true" id="dcDiscard" aria-labelledby="discardTitle"><h2 id="discardTitle">Perubahan belum disimpan</h2><p>Simpan perubahan sebelum menutup pengaturan?</p><button id="keepDc">Lanjut mengedit</button><button id="discardDc">Buang perubahan</button><button id="saveDc">Simpan</button></dialog><dialog aria-modal="true" id="dcShare" class="dc-dialog" aria-labelledby="dcShareTitle"><div class="sheet-head"><h2 id="dcShareTitle"></h2><button type="button" class="close" aria-label="Tutup" id="dcShareClose"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12 M18 6 6 18"/></svg></button></div><pre id="dcPreview"></pre><div class="actions"><button type="button" id="shareDc" class="dc-action primary">Bagikan</button><button type="button" class="dc-action" id="dcCopy">Salin isi pengajuan</button><button type="button" class="dc-action" id="dcExcel">Unduh Excel</button><button type="button" class="dc-action" id="dcCsv">Unduh CSV</button><a class="dc-action primary" id="dcWa" target="_blank" rel="noopener">Buka WhatsApp</a></div><p role="status" id="copyStatus"></p></dialog></main>
 <script>
 const byId = id => document.getElementById(id);
 const roles = ['Picker','Packer'];
@@ -143,6 +144,14 @@ try{
   else if(seed)input.value=seed.value;
  }
 }catch{}
+function volumeValid(id){
+ const el=byId(id),hint=byId(id+'Hint'),error=el.validity.badInput?'Gunakan bilangan bulat untuk lines.':Planner.targetError(el.value,'lines');
+ el.setCustomValidity(error);el.setAttribute('aria-invalid',String(Boolean(error)));hint.textContent=error;hint.hidden=!error;return !error;
+}
+for(const id of ['regularLines','lines']){
+ const el=byId(id);el.max='9999999';const hint=document.createElement('small');hint.id=id+'Hint';hint.setAttribute('role','status');el.after(hint);el.setAttribute('aria-describedby',hint.id);
+ el.addEventListener('input',()=>volumeValid(id));volumeValid(id);
+}
 function readNumber(id){
  const input=byId(id);
  if(input.value===''||!input.validity.valid)return null;
@@ -164,6 +173,7 @@ function regularRender(){
   }else need=readNumber(role+'Need');
   const have=readNumber(role+'Available'),freelance=readNumber(role+'Freelance');
   const gap=need!==null&&have!==null&&freelance!==null?Math.max(0,need-have-freelance):null;
+  const cell=byId(role+'Gap');cell.dataset.surplus=gap===0 && have>need?'Surplus '+(have-need):'';
   byId(role+'Gap').toggleAttribute('data-incomplete',gap===null);byId(role+'Gap').textContent=gap??'—';byId(role+'Gap').className=gap===null?'':gap?'warn':'good';
   if(roles.includes(role)){byId(role+'Summary').textContent=need===null?'Lengkapi target, waktu, dan produktivitas':need+' orang';byId(role+'Shortfall').textContent=gap===null?'GAP belum lengkap':gap?'Kurang '+gap+' orang':'Tim cukup';byId(role+'Shortfall').className=gap===null?'':gap?'warn':'good'}
   needs.push(need);available.push(have);freelancers.push(freelance);gaps.push(gap)
@@ -174,7 +184,7 @@ function regularRender(){
 }
 function showMode(){
  const overtime=location.hash==='#lembur';
- byId('dcRequest').textContent=overtime?'Kirim via WhatsApp':'Buat pengajuan';
+ byId('dcRequest').textContent='Buat pengajuan';
  byId('regularPanel').hidden=overtime;
  byId('overtimePanel').hidden=!overtime;
  for(const [id,active] of [['regularLink',!overtime],['overtimeLink',overtime]]){
@@ -213,18 +223,21 @@ byId('regularPanel').addEventListener('input',event=>{
  if(role && !event.target.validity.valid)return;
  if(role){if(event.target.value==='')delete regularManualNeeds[role];else regularManualNeeds[role]=event.target.value}
  regularRender();
+ if(!volumeValid('regularLines'))return;
+ const count=Object.keys(regularManualNeeds).length;
+ if(event.target.id==='regularLines'&&count){byId('regularLinesHint').hidden=false;byId('regularLinesHint').textContent=count+' angka manual dipertahankan'}
  try{
   const values=Object.fromEntries(regularFields.filter(input=>!input.hasAttribute('data-calculated-need')).map(input=>[input.id,input.value]));
-  values.manualNeeds=regularManualNeeds;localStorage.setItem(regularKey,JSON.stringify(values))
+  values.manualNeeds=regularManualNeeds;Planner.write(regularKey,values)
  }catch{}
 });
 byId('resetRegularNeeds').onclick=()=>{
  regularManualNeeds={};regularRender();
- try{const values=Object.fromEntries(regularFields.filter(input=>!input.hasAttribute('data-calculated-need')).map(input=>[input.id,input.value]));values.manualNeeds={};localStorage.setItem(regularKey,JSON.stringify(values))}catch{}
+ try{const values=Object.fromEntries(regularFields.filter(input=>!input.hasAttribute('data-calculated-need')).map(input=>[input.id,input.value]));values.manualNeeds={};Planner.write(regularKey,values)}catch{}
 };
 byId('overtimePanel').addEventListener('input',()=>{
  render();
- try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(fields.map(input=>[input.id,input.value]))))}catch{}
+ try{if(volumeValid('lines'))Planner.write(storageKey,Object.fromEntries(fields.map(input=>[input.id,input.value])))}catch{}
 });
 const configKey='mppPlanner.dc.settings.v1';
 const scheduleDefaults={shiftLength:510,meal:60,brief:30,ashar:15,hello:30,cycleCount:0};
@@ -403,6 +416,7 @@ function shareRows(overtime){
 let exportRows=[];
 function openShare(request){
  const overtime=!byId('overtimePanel').hidden;
+ const volumeId=overtime?'lines':'regularLines';if(!volumeValid(volumeId)){byId(volumeId).focus();return}
  const rows=shareRows(overtime);
  const title=(request?'Pengajuan ':'Ringkasan ')+(overtime?'lembur':'MPP Regular')+' DC';
  const volume=byId(overtime?'lines':'regularLines').value||'—';
@@ -413,11 +427,13 @@ function openShare(request){
  const message=[title,workload+' · '+volume,time+' · '+minutes+(two?'':' menit'),'',...rows.slice(1).map(row=>row[0]+'\n'+row.slice(1).map((v,i)=>rows[0][i+1]+' '+(v||'—')).join(' · '))].join('\n');
  byId('dcPreview').textContent=message;
  byId('dcShareTitle').textContent=title;
- byId('dcWa').hidden=!overtime;
+ byId('dcWa').hidden=false;
  byId('dcWa').href='https://wa.me/?text='+encodeURIComponent(message);
  byId('copyStatus').textContent='';
  byId('dcShare').showModal();
 }
+byId('dcPreview').before(byId('dcWa').parentElement);
+Planner.requestLinks(byId('dcWa').parentElement,()=>byId('dcPreview').textContent,()=>byId('dcShareTitle').textContent,false);
 byId('dcExport').onclick=()=>openShare(false);
 byId('dcRequest').onclick=()=>openShare(true);
 byId('dcShareClose').onclick=()=>byId('dcShare').close();
